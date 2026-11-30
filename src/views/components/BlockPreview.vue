@@ -140,7 +140,7 @@
               </div>
             </template>
           </div>
-          <figure v-else-if="isQuote" class="pw-quote-preview">
+          <figure v-else-if="isQuote && !quoteMediaShown" class="pw-quote-preview">
             <blockquote :style="quoteStyle">{{ quoteText }}</blockquote>
             <figcaption v-if="hasField('author')"><cite :style="citeStyle">{{ $t('prw.sample.cite') }}</cite></figcaption>
           </figure>
