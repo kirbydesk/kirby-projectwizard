@@ -307,7 +307,7 @@
             <!-- the base font size only while the step "normal" is chosen; the
                  button's and media's corner radii only for custom corners -->
             <div
-              v-else-if="!(field.varName.endsWith('-font-size') && fontSizesForGroup(stInfo(st).elementKey) && stepOf(stInfo(st).elementKey) !== 'normal') && !(field.varName === 'button-border-radius' && buttonShape() !== 'custom') && !(field.varName === 'media-radius' && mediaShape() !== 'custom') && !(['button-width', 'button-content-align'].includes(field.varName) && buttonWidthMode() !== 'manual') && !hiddenGlowVar(field.varName)"
+              v-else-if="!(field.varName.endsWith('-font-size') && fontSizesForGroup(stInfo(st).elementKey) && stepOf(stInfo(st).elementKey) !== 'normal') && !(field.varName === 'button-border-radius' && buttonShape() !== 'custom') && !(field.varName === 'media-radius' && mediaShape() !== 'custom') && !(['button-width', 'button-content-align'].includes(field.varName) && buttonWidthMode() !== 'manual') && !hiddenGlowVar(field.varName) && !hiddenBreadcrumbVar(field.varName)"
               :key="'vf-' + gIdx + '-' + fIdx"
               class="pw-field-row"
               :data-guide="guideType(field.varName)"
@@ -1035,7 +1035,7 @@ export default {
     // the help text below a card (sizes, marking, flourish, colours, zoom)
     cardHelp(st) {
       // (the buttons: form, gaps and icon of their own)
-      const own = { 'list:marker': 'prw.hint.listMarker', 'list:number': 'prw.hint.listNumber', 'list:spacing': 'prw.hint.listSpacing', 'button:shape': 'prw.hint.buttonShape', 'button:margin': 'prw.hint.buttonMargin', 'button:icon': 'prw.hint.buttonIcon', 'button:glow': 'prw.hint.buttonGlow', 'tagline:leadline': 'prw.hint.taglineLeadline' };
+      const own = { 'list:marker': 'prw.hint.listMarker', 'list:number': 'prw.hint.listNumber', 'list:spacing': 'prw.hint.listSpacing', 'button:shape': 'prw.hint.buttonShape', 'button:margin': 'prw.hint.buttonMargin', 'button:icon': 'prw.hint.buttonIcon', 'button:glow': 'prw.hint.buttonGlow', 'tagline:leadline': 'prw.hint.taglineLeadline', 'breadcrumb:display': 'prw.hint.breadcrumbDisplay' };
       if (own[st.elementKey + ':' + st.category]) return this.$t(own[st.elementKey + ':' + st.category]);
       const keys = { sizes: 'prw.hint.cardSizes', marked: 'prw.hint.cardMarked', flourish: 'prw.hint.cardFlourish', colors: 'prw.hint.cardColors', zoom: 'prw.hint.cardZoom' };
       return keys[st.category] ? this.$t(keys[st.category]) : '';
@@ -1414,6 +1414,13 @@ export default {
       if (varName.startsWith('tagline-leadline')) {
         return options.map(o => ({ value: o, text: this.$t('prw.leadline.' + o) }));
       }
+      // the breadcrumb: its own words, the separators as the sign itself
+      if (varName.startsWith('breadcrumb-') && !varName.endsWith('-font-weight')) {
+        const signs = { slash: '/', chevron: '›', arrow: '→' };
+        if (varName === 'breadcrumb-separator') return options.map(o => ({ value: o, text: signs[o] || o }));
+        const words = ['breadcrumb-show', 'breadcrumb-position', 'breadcrumb-home', 'breadcrumb-current'];
+        if (words.includes(varName)) return options.map(o => ({ value: o, text: this.$t('prw.breadcrumb.' + varName.slice(11) + '.' + o) }));
+      }
       if (!varName.endsWith('-font-weight')) {
         // alignment: Kirby's text-left/-center/-right icons, the name as tooltip
         if (varName.endsWith('-content-align')) {
@@ -1747,9 +1754,27 @@ export default {
       if (groupKey === 'media') return '__media__';
       if (groupKey === 'item') return '__item__';
       if (groupKey === 'list') return '__list__';
+      // the breadcrumb as chosen: separator, home page as text or icon, the
+      // current page or not
+      if (groupKey === 'breadcrumb') {
+        const sep = { slash: '/', chevron: '›', arrow: '→' }[this.breadcrumbValue('breadcrumb-separator', 'slash')] || '/';
+        const parts = this.$t('prw.sample.breadcrumb').split(' / ');
+        if (this.breadcrumbValue('breadcrumb-home', 'text') === 'icon') parts[0] = '⌂';
+        if (this.breadcrumbValue('breadcrumb-current', 'on') === 'off') parts.pop();
+        return parts.join(' ' + sep + ' ');
+      }
       const key = 'prw.sample.' + groupKey;
       const text = this.$t(key);
       return text && text !== key ? text : null;
+    },
+    // a breadcrumb setting (the project's value over the default)
+    breadcrumbValue(name, start) {
+      return this.getOverrideValue(name) || this.elementDefaults.breadcrumb?.vars?.[name]?.value || start;
+    },
+    // the breadcrumb's other settings only while it is switched on
+    hiddenBreadcrumbVar(varName) {
+      return varName.startsWith('breadcrumb-') && varName !== 'breadcrumb-show' && this.varCategory(varName) === 'display'
+        && this.breadcrumbValue('breadcrumb-show', 'off') !== 'on';
     },
     previewParagraphs(groupKey) {
       if (groupKey !== 'editor') return null;
@@ -1767,7 +1792,8 @@ export default {
         quote:      ['text', 'sizes', 'colors'],
         button:     ['text', 'padding', 'margin', 'shape', 'style', 'glow', 'icon', 'colors'],
         caption:    ['text', 'colors'],
-        breadcrumb: ['text', 'colors'],
+        // (its display first: on/off, place, separator, home page, current page, space)
+        breadcrumb: ['display', 'text', 'colors'],
         media:      ['shape', 'style', 'slideshow', 'zoom', 'spacing'],
         cite:       ['text', 'colors'],
         // entries of a list: their title and description, each with its colour
@@ -1776,6 +1802,8 @@ export default {
       return tabs[groupKey] || ['text', 'sizes', 'colors'];
     },
     varCategory(varName) {
+      // the breadcrumb: whether and how it is shown
+      if (['breadcrumb-show', 'breadcrumb-position', 'breadcrumb-separator', 'breadcrumb-home', 'breadcrumb-current', 'breadcrumb-spacing'].includes(varName)) return 'display';
       // buttons: the glow (per button style) in a card of its own
       if (varName.startsWith('button-glow')) return 'glow';
       // the tagline's line: its card
@@ -1827,7 +1855,7 @@ export default {
       return 'text';
     },
     combinedSubtabs(groupKey) {
-      const tabLabels = { text: this.$t('prw.subtab.text'), sizes: this.$t('prw.subtab.sizes'), padding: this.$t('prw.headline.paddings'), margin: this.$t('prw.headline.margins'), shape: this.$t('prw.subtab.shape'), style: this.$t('pw.headline.style'), icon: this.$t('prw.subtab.icon'), slideshow: this.$t('prw.subtab.slideshow'), zoom: this.$t('prw.subtab.zoom'), marker: this.$t('prw.subtab.marker'), number: this.$t('prw.subtab.number'), spacing: this.$t('prw.headline.spacing'), title: this.$t('prw.subtab.title'), description: this.$t('prw.subtab.description'), marked: this.$t('prw.subtab.marked'), flourish: this.$t('prw.subtab.flourish'), colors: this.$t('prw.subtab.colors'), glow: this.$t('prw.headline.glow'), leadline: this.$t('prw.subtab.leadline') };
+      const tabLabels = { text: this.$t('prw.subtab.text'), sizes: this.$t('prw.subtab.sizes'), padding: this.$t('prw.headline.paddings'), margin: this.$t('prw.headline.margins'), shape: this.$t('prw.subtab.shape'), style: this.$t('pw.headline.style'), icon: this.$t('prw.subtab.icon'), slideshow: this.$t('prw.subtab.slideshow'), zoom: this.$t('prw.subtab.zoom'), marker: this.$t('prw.subtab.marker'), number: this.$t('prw.subtab.number'), spacing: this.$t('prw.headline.spacing'), title: this.$t('prw.subtab.title'), description: this.$t('prw.subtab.description'), marked: this.$t('prw.subtab.marked'), flourish: this.$t('prw.subtab.flourish'), colors: this.$t('prw.subtab.colors'), display: this.$t('prw.subtab.display'), glow: this.$t('prw.headline.glow'), leadline: this.$t('prw.subtab.leadline') };
       const result = [];
       const childKey = this.previewChildKey(groupKey);
       const hasChild = childKey && this.groups[childKey];
