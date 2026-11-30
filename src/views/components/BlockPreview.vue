@@ -315,7 +315,7 @@
                 <span v-if="guides && featureTile" class="pw-featurelist-pad" :style="{ inset: itemValue('item-icon-tile-padding') }"></span>
               </div>
               <span v-if="guides && !featureNoIcon" class="pw-featurelist-icon-gap" :class="{ 'is-hot': highlight === 'item-icon-gap' }" :style="featureIconGapStyle"></span>
-              <div class="pw-featurelist-content">
+              <div class="pw-featurelist-content" :style="featureContentStyle">
                 <!-- title as run-in at the start of the text, or above it -->
                 <div v-if="featureTitleInline" :style="featureTextStyle"><strong :style="featureTitleInlineStyle">{{ $t('prw.preview.feature.title') }} {{ n }}.</strong> {{ $t('prw.preview.feature.text') }}</div>
                 <template v-else>
@@ -1554,6 +1554,22 @@ export default {
     featureTile() {
       return this.setting('layout', 'item-icon-style') === 'tile';
     },
+    // icon beside the content, centred to its first line: the line (the
+    // title's, or the text's with a run-in title) and the icon's box (its
+    // tile included)
+    featureFirstLine() {
+      if (this.featureIconTop || this.featureNoIcon || this.featureIconAlign !== 'firstline') return null;
+      const t = this.entryTypography(this.featureTitleInline ? 'text' : 'title');
+      const size = this.itemValueAt('item-icon-size');
+      return {
+        line: 'calc(' + t.fontSize + ' * ' + t.lineHeight + ')',
+        box: this.featureTile ? 'calc(' + size + ' + 2 * ' + this.itemValue('item-icon-tile-padding') + ')' : size,
+      };
+    },
+    featureContentStyle() {
+      const f = this.featureFirstLine;
+      return f ? { paddingTop: 'max(0px, calc((' + f.box + ' - ' + f.line + ') / 2))' } : {};
+    },
     // the gap between icon and text: beside as wide, above as high as it is
     featureIconGapStyle() {
       const gap = this.itemValue('item-icon-gap');
@@ -1574,6 +1590,8 @@ export default {
       const style = { display: 'flex', flexShrink: 0, position: 'relative' };
       // beside the content at the top: its fine vertical offset
       if (!this.featureIconTop && this.featureIconAlign !== 'center') style.translate = '0 ' + (this.itemValue('item-icon-offset') || '0rem');
+      // on the first line: moved down while the line is higher than the icon
+      if (this.featureFirstLine) style.marginTop = 'max(0px, calc((' + this.featureFirstLine.line + ' - ' + this.featureFirstLine.box + ') / 2))';
       if (!this.featureTile) return style;
       const shape = this.setting('layout', 'item-shape') || 'custom';
       const r = this.itemValue('item-radius') || [];
