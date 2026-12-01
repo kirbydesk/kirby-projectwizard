@@ -152,6 +152,7 @@
 	'prw.property.size' => 'Size',
 	'prw.property.radius' => 'Corner radius',
 	'prw.property.textbackground' => 'Text marking',
+	'prw.property.blend' => 'Marking effect',
 	'prw.property.flourish' => 'Flourish',
 	'prw.property.marks' => 'Marks',
 	'prw.property.nodes' => 'Nodes',

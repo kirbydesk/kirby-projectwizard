@@ -152,6 +152,7 @@
 	'prw.property.size' => 'Größe',
 	'prw.property.radius' => 'Eckenradius',
 	'prw.property.textbackground' => 'Textmarkierung',
+	'prw.property.blend' => 'Effekt der Markierung',
 	'prw.property.flourish' => 'Zierelement',
 	'prw.property.marks' => 'Formatierungen',
 	'prw.property.nodes' => 'Elemente',

@@ -33,7 +33,23 @@
 
             <template v-if="hasField('heading')">
               <div :style="headingStyle">
-                <template v-if="headingMarked">
+                <!-- marked with an effect (hero): bars below, blended with
+                     the picture, the text above (as heading.php) -->
+                <span v-if="headingMarked && headingBlend" class="pw-panel-marked-stack">
+                  <span class="pw-panel-marked-bars" :style="{ mixBlendMode: headingBlend }" aria-hidden="true">
+                    <template v-for="(line, i) in headingLines">
+                      <br v-if="i" :key="'bbr-' + i" />
+                      <span :key="'bl-' + i" class="pw-panel-marked" :style="{ ...markedStyle, color: 'transparent' }" v-html="line"></span>
+                    </template>
+                  </span>
+                  <span class="pw-panel-marked-text">
+                    <template v-for="(line, i) in headingLines">
+                      <br v-if="i" :key="'tbr-' + i" />
+                      <span :key="'tl-' + i" class="pw-panel-marked" :style="{ ...markedStyle, backgroundColor: 'transparent' }" v-html="line"></span>
+                    </template>
+                  </span>
+                </span>
+                <template v-else-if="headingMarked">
                   <template v-for="(line, i) in headingLines">
                     <br v-if="i" :key="'br-' + i" />
                     <span :key="'l-' + i" class="pw-panel-marked" :style="markedStyle" v-html="line"></span>
@@ -369,6 +385,11 @@ export default {
     },
     headingMarked() {
       return this.fieldData('heading').textbackground === 'enabled';
+    },
+    // the marking's effect with the picture below (null: none)
+    headingBlend() {
+      const blend = this.fieldData('heading').blend;
+      return ['multiply', 'screen', 'overlay', 'color', 'darken'].includes(blend) ? blend : null;
     },
     headingStyle() {
       const style = this.fieldStyle('heading');
@@ -1019,6 +1040,16 @@ export default {
 .pw-panel-flourish {
   display: block;
 }
+.pw-panel-marked-stack {
+  display: grid;
+}
+.pw-panel-marked-stack > span {
+  grid-area: 1 / 1;
+}
+/* (the bars are a layer of their own: the text one too, after them) */
+.pw-panel-marked-text {
+  position: relative;
+}
 /* the text: paragraphs, lists, links and marks – Kirby's reset undone */
 .pw-panel-rich > * {
   margin: 0;
@@ -1094,6 +1125,21 @@ export default {
 .pw-panel-render .pw-block-live-section > .pw-block-live-grid {
   position: relative;
   z-index: 2;
+}
+/* a marking with an effect blends with the picture: the content then no
+   layer of its own, background and overlay below it inside the hero (as
+   the hero's CSS) */
+.pw-panel-render .pw-block-live-section:has(.pw-panel-marked-stack) {
+  isolation: isolate;
+}
+.pw-panel-render .pw-block-live-section:has(.pw-panel-marked-stack) > .pw-panel-hero-bg {
+  z-index: -2;
+}
+.pw-panel-render .pw-block-live-section:has(.pw-panel-marked-stack) > .pw-panel-hero-overlay {
+  z-index: -1;
+}
+.pw-panel-render .pw-block-live-section:has(.pw-panel-marked-stack) > .pw-block-live-grid {
+  z-index: auto;
 }
 /* a feature's icon (its own SVG) in the item size and colour */
 .pw-panel-feature-svg {
