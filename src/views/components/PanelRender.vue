@@ -68,6 +68,10 @@
             ></div>
             </div>
 
+            <!-- a plugin's own content below the intro (e.g. the Newsroom's
+                 posts): the project's colours and fonts as variables -->
+            <div v-if="$slots.default" class="pw-panel-plugin" :style="pluginStyle"><slot /></div>
+
             <!-- media: the image, slideshow or video -->
             <pw-panel-media v-if="isMedia" :content="content" :box-style="panelMediaStyle" :caption-style="captionStyle" />
 
@@ -458,6 +462,26 @@ export default {
         '--pw-link-weight': this.linkValue('block-link-weight') === 'bold' ? 700 : 'inherit',
         '--pw-link-thickness': this.linkValue('block-link-thickness') || 'auto',
         '--pw-link-offset': this.linkValue('block-link-offset') || 'auto',
+      };
+    },
+    // a plugin's content (the slot): text, heading, tagline and link colours,
+    // the fonts, the background – as variables; below an intro a gap
+    pluginStyle() {
+      const heading = this.typography('heading') || {};
+      const editor = this.typography('editor') || {};
+      // (the gap: the space below the intro's last field)
+      const last = ['editor', 'heading', 'tagline'].find(field => this.hasField(field));
+      return {
+        ...this.richStyle,
+        marginTop: last ? (this.spaceAfter(last) || '1.5rem') : 0,
+        color: this.elementColor('editor', 'element-editor-text') || null,
+        fontFamily: editor.fontFamily || null,
+        '--pw-text': this.elementColor('editor', 'element-editor-text') || 'inherit',
+        '--pw-heading': this.elementColor('heading', 'element-heading-text') || 'inherit',
+        '--pw-heading-font': heading.fontFamily || 'inherit',
+        '--pw-heading-weight': heading.fontWeight || 'inherit',
+        '--pw-tagline': this.elementColor('tagline', 'element-tagline-text') || 'inherit',
+        '--pw-background': this.globalColor('block-background') || 'transparent',
       };
     },
     // the media's box: the block's size (none set: full width) and

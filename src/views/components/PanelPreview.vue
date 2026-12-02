@@ -48,7 +48,7 @@
         :with-block-guides="false"
         :grid-lines="state.gridLines"
         v-bind="sub ? { item: sub, standalone: true } : {}"
-      />
+      ><slot /></component>
       <!-- (until the values are there: room kept, nothing jumps much) -->
       <div v-else class="pw-panel-preview-wait"></div>
     </div>
