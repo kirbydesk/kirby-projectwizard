@@ -482,6 +482,11 @@ export default {
         '--pw-heading-weight': heading.fontWeight || 'inherit',
         '--pw-tagline': this.elementColor('tagline', 'element-tagline-text') || 'inherit',
         '--pw-background': this.globalColor('block-background') || 'transparent',
+        // the elements' type (Elements › Tagline, Heading, Text) under the
+        // names the website's CSS has, so a plugin's CSS takes them as there
+        ...this.elementTypeVars('tagline'),
+        ...this.elementTypeVars('heading'),
+        ...this.elementTypeVars('editor'),
       };
     },
     // the media's box: the block's size (none set: full width) and
@@ -682,6 +687,12 @@ export default {
     },
   },
   methods: {
+    // an element's type as the website's variables (--tagline-font-family …)
+    elementTypeVars(element) {
+      const t = this.typography(element) || {};
+      const names = { fontFamily: 'font-family', fontSize: 'font-size', fontWeight: 'font-weight', lineHeight: 'line-height', letterSpacing: 'letter-spacing', textTransform: 'text-transform', fontStyle: 'font-style' };
+      return Object.fromEntries(Object.entries(names).filter(([key]) => t[key]).map(([key, name]) => ['--' + element + '-' + name, t[key]]));
+    },
     // the custom theme: the block's own button style
     buttonTheme() {
       if (this.isCustom) return this.themes.includes(this.content.buttonstyle) ? this.content.buttonstyle : 'default';
