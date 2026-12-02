@@ -78,8 +78,8 @@
                  then "Show all"), as the website -->
             <template v-if="isGallery && panelGallery.length">
               <div class="pw-gallery-preview" :data-display="galleryShown.display" :style="galleryStyle">
-                <div v-for="(image, i) in panelGalleryShown" :key="image.id || i" class="pw-gallery-item" :style="galleryItemStyle(i + 1)">
-                  <img :src="(image.image && image.image.url) || image.url" alt="" loading="lazy" />
+                <div v-for="(image, i) in panelGalleryShown" :key="image.id || i" class="pw-gallery-item" :style="galleryCellStyle(i + 1)">
+                  <div class="pw-gallery-photo" :style="galleryPhotoStyle(i + 1)"><img :src="(image.image && image.image.url) || image.url" alt="" loading="lazy" /></div>
                 </div>
               </div>
               <p v-if="panelGalleryShown.length < panelGallery.length" class="pw-gallery-more" :style="galleryMoreStyle"><span>{{ $t('kirbyblock-media.more', { count: panelGallery.length }) }}</span></p>
@@ -1235,8 +1235,6 @@ export default {
   height: var(--pw-icon-size, 1em);
   fill: currentColor;
 }
-.pw-gallery-item { overflow: hidden; }
-.pw-gallery-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.pw-gallery-preview[data-display="masonry"] .pw-gallery-item { aspect-ratio: auto !important; }
-.pw-gallery-preview[data-display="masonry"] .pw-gallery-item img { height: auto; }
+.pw-gallery-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pw-gallery-preview[data-display="masonry"] .pw-gallery-photo img { height: auto; }
 </style>

@@ -160,7 +160,7 @@
                tinted across the whole gallery -->
           <template v-if="isGallery">
             <div class="pw-gallery-preview" :class="{ 'has-guides': guides, 'is-hot': highlight === 'gallery-gap' }" :data-display="galleryShown.display" :style="galleryStyle">
-              <div v-for="n in galleryCount" :key="'gal-' + n" class="pw-media-preview-photo pw-gallery-item" :style="galleryItemStyle(n)"></div>
+              <div v-for="n in galleryCount" :key="'gal-' + n" class="pw-gallery-item" :style="galleryCellStyle(n)"><div class="pw-media-preview-photo pw-gallery-photo" :style="galleryPhotoStyle(n)"></div></div>
             </div>
             <div v-if="guides" class="pw-logocloud-text-gap" :class="{ 'is-hot': highlight === 'gallery-more-gap' }" :style="{ height: itemValue('gallery-more-gap') || '1.5rem' }"></div>
             <p class="pw-gallery-more" :style="galleryMoreStyle"><span>{{ $t('kirbyblock-media.more', { count: 12 }) }}</span></p>
@@ -2212,17 +2212,23 @@ export default {
     // enlargement (as the frontend: its padding above them)
     // its two parts, for the guides: the last element and its space below,
     // the enlargement (none: 0)
-    // a gallery's sample photo: its format (masonry: alternating ones), the
-    // corners; one large: the first two columns and rows wide
-    galleryItemStyle(n) {
+    // a gallery's place: one large two columns and rows wide; the masonry's
+    // gap as padding (a margin would move to the next column's top)
+    galleryCellStyle(n) {
+      const g = this.galleryShown;
+      if (g.display === 'masonry') return { paddingBottom: 'var(--gap)', breakInside: 'avoid' };
+      if (g.large && n === 1) return { gridColumn: 'span 2', gridRow: 'span 2' };
+      return {};
+    },
+    // its photo: the format (masonry: alternating ones in the samples, the
+    // image's own in the panel), the corners; the large one filling its place
+    galleryPhotoStyle(n) {
       const g = this.galleryShown;
       const masonry = ['4 / 3', '3 / 4', '1 / 1', '3 / 2', '2 / 3', '16 / 9'];
-      const style = {
-        aspectRatio: g.display === 'masonry' ? masonry[(n - 1) % masonry.length] : g.ratio.replace('/', ' / '),
-        borderRadius: g.radius,
-      };
-      if (g.display === 'masonry') { style.marginBottom = 'var(--gap)'; style.breakInside = 'avoid'; }
-      if (g.large && n === 1) { style.gridColumn = 'span 2'; style.gridRow = 'span 2'; style.aspectRatio = 'auto'; }
+      const style = { overflow: 'hidden', borderRadius: g.radius };
+      if (g.display === 'masonry') style.aspectRatio = this.content && this.content.mediatype ? 'auto' : masonry[(n - 1) % masonry.length];
+      else if (g.large && n === 1) style.height = '100%';
+      else style.aspectRatio = g.ratio.replace('/', ' / ');
       return style;
     },
     introGapParts(field) {
