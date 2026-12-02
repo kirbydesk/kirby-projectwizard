@@ -6,6 +6,22 @@
        chosen above it, as in the wizard's other previews -->
   <div class="pw-panel-preview" @click.capture="guardLinks">
     <div v-if="switches && data" class="pw-preview-switches">
+      <!-- (a plugin's page: the grid's lines, as above the blocks – in the
+           order of the block pages: grid, device, variant) -->
+      <div v-if="grid" class="pw-pill pw-guides-switch" role="group">
+        <button
+          type="button"
+          class="pw-tool"
+          :title="$t('prw.panel.gridlines')"
+          :aria-label="$t('prw.panel.gridlines')"
+          :aria-pressed="state.gridLines ? 'true' : 'false'"
+          :data-theme="state.gridLines ? 'pink' : null"
+          @click="toggleGrid"
+        >
+          <k-icon type="prw-guides" />
+        </button>
+      </div>
+      <pw-device-select v-if="grid" :value="bp" @input="pickDevice" />
       <pw-theme-select :value="shownTheme" :themes="themeList" :colors="variantColors" class="pw-preview-theme" @input="pickTheme" />
       <!-- a form: its errors shown, as after sending with gaps -->
       <div v-if="type === 'pwform'" class="pw-pill pw-guides-switch" role="group">
@@ -21,7 +37,7 @@
           <k-icon type="alert" />
         </button>
       </div>
-      <pw-device-select :value="bp" @input="pickDevice" />
+      <pw-device-select v-if="!grid" :value="bp" @input="pickDevice" />
     </div>
     <div class="pw-panel-preview-device" :data-device="deviceMark">
       <component
@@ -56,7 +72,7 @@
 </template>
 
 <script>
-import { previewState, ensurePreviewData, shownDevice, setPreviewTheme, setDesignBp } from '../../preview/store.js';
+import { previewState, ensurePreviewData, shownDevice, setPreviewTheme, setDesignBp, setGridLines } from '../../preview/store.js';
 import { readPreviewBp, savePreviewBp } from '../../helpers/preview-bp.js';
 import { themes, bodyDefaultFont, bodyBackground } from '../../preview/derive.js';
 
@@ -72,7 +88,15 @@ export default {
     // the variant and device switches above it (the theme of the content
     // then only the start)
     switches: { type: Boolean, default: false },
+    // with the switches: the grid's lines too (a plugin's design page)
+    grid: { type: Boolean, default: false },
+    // a variant chosen beside it (e.g. a colours card): shown here too;
+    // the one shown is told back ("theme")
+    pickedTheme: { type: String, default: null },
+    // a device chosen beside it (a row's device switch): shown here too
+    pickedDevice: { type: String, default: null },
   },
+  emits: ['theme', 'grid', 'device'],
   data() {
     return {
       theme: null,
@@ -130,6 +154,32 @@ export default {
     },
   },
   watch: {
+    pickedTheme(theme) {
+      if (theme && theme !== this.shownTheme) this.pickTheme(theme);
+    },
+    pickedDevice(device) {
+      if (device && device !== this.bp) this.pickDevice(device);
+    },
+    shownTheme: {
+      immediate: true,
+      handler(theme) {
+        this.$emit('theme', theme);
+      },
+    },
+    // (a plugin's design page: the guides on or off and the device, for its
+    // rows' colours and its values per device)
+    'state.gridLines': {
+      immediate: true,
+      handler(on) {
+        this.$emit('grid', !!on);
+      },
+    },
+    bp: {
+      immediate: true,
+      handler(bp) {
+        this.$emit('device', bp);
+      },
+    },
     // (dropped after a save in the wizard: loaded again)
     'state.version'() {
       ensurePreviewData(this.$api);
@@ -153,6 +203,9 @@ export default {
     pickTheme(theme) {
       this.theme = theme;
       setPreviewTheme(theme);
+    },
+    toggleGrid() {
+      setGridLines(!this.state.gridLines);
     },
     pickDevice(device) {
       this.device = device;

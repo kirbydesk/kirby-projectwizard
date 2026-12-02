@@ -487,6 +487,8 @@ export default {
         ...this.elementTypeVars('tagline'),
         ...this.elementTypeVars('heading'),
         ...this.elementTypeVars('editor'),
+        // the heading's size steps (on the device shown), as the website's
+        ...Object.fromEntries(['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'].map(step => ['--heading-size-' + step, this.sizeStep('heading', step)]).filter(([, value]) => value)),
       };
     },
     // the media's box: the block's size (none set: full width) and

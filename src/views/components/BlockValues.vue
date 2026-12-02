@@ -134,6 +134,7 @@
                           :max="unitAt(varName, bp, def) === '%' ? 100 : def.max"
                           class="pw-element-input pw-element-input-number"
                           :class="{ 'pw-px-calculator-input': showCalculator(unitAt(varName, bp, def)), 'is-default': !responsiveAt(varName, bp) }"
+                          :data-whole="def.unit === '' && Number(def.step) >= 1 ? 'true' : null"
                           :value="stripUnit(responsiveAt(varName, bp) || def[bp], unitAt(varName, bp, def))"
                           @change="setResponsive(varName, bp, $event.target.value, def, unitAt(varName, bp, def))"
                         />
