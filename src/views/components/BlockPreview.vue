@@ -153,7 +153,18 @@
             <div v-if="introGapParts('media').space" class="pw-space-band" :class="['is-' + introGapParts('media').prev, { 'is-hot': highlight === introGapParts('media').prev + '-spacing' }]" :style="{ height: introGapParts('media').space }"></div>
             <div v-if="introGapParts('media').more" class="pw-logocloud-text-gap" :class="{ 'is-hot': highlight === 'item-text-gap' }" :style="{ height: introGapParts('media').more }"></div>
           </template>
-          <div v-if="isMedia && hasField('media')" class="pw-media-preview-img pw-media-preview-photo" :style="mediaStyle"></div>
+          <div v-if="isMedia && hasField('media') && !isGallery" class="pw-media-preview-img pw-media-preview-photo" :style="mediaStyle"></div>
+          <!-- media as a gallery: sample photos in the display chosen, the
+               images per row of the device, the gap, the media's corners;
+               below "Show all" (its gap and colour); guides: the gaps
+               tinted across the whole gallery -->
+          <template v-if="isGallery">
+            <div class="pw-gallery-preview" :class="{ 'has-guides': guides, 'is-hot': highlight === 'gallery-gap' }" :data-display="galleryShown.display" :style="galleryStyle">
+              <div v-for="n in galleryCount" :key="'gal-' + n" class="pw-media-preview-photo pw-gallery-item" :style="galleryItemStyle(n)"></div>
+            </div>
+            <div v-if="guides" class="pw-logocloud-text-gap" :class="{ 'is-hot': highlight === 'gallery-more-gap' }" :style="{ height: itemValue('gallery-more-gap') || '1.5rem' }"></div>
+            <p class="pw-gallery-more" :style="galleryMoreStyle"><span>{{ $t('kirbyblock-media.more', { count: 12 }) }}</span></p>
+          </template>
           <!-- logocloud: four sample logos, two by two (so the gap shows
                between the columns and between the rows), shrinking in a
                narrow preview -->
@@ -489,6 +500,10 @@ export default {
     logoDisplay: { type: String, default: '' },
     // stats: the view chosen above the preview (numbers, bars …)
     statsView: { type: String, default: '' },
+    // media: an image or a gallery (the switch above the preview), the
+    // gallery's display
+    mediaView: { type: String, default: '' },
+    galleryDisplay: { type: String, default: '' },
     // the design tab (the hero: on the sample image with its overlay, to
     // check the overlay colour with the text)
     designView: { type: Boolean, default: false },
@@ -582,6 +597,44 @@ export default {
         borderRadius: r.length === 4
           ? [corner('top-left', 0), corner('top-right', 1), corner('bottom-right', 3), corner('bottom-left', 2)].join(' ')
           : 0,
+      };
+    },
+    // media as a gallery: the block's (in the panel), the switch above the
+    // preview, else the start values; per row on the device shown
+    isGallery() {
+      if (!this.isMedia || !this.hasField('media')) return false;
+      const type = (this.content && this.content.mediatype) || this.mediaView || this.preset('media', 'type');
+      return type === 'gallery';
+    },
+    galleryShown() {
+      const own = this.content || {};
+      const bp = { md: 'md', lg: 'lg', xl: 'xl' }[this.bp] || 'sm';
+      const display = own.gallerydisplay || this.galleryDisplay || this.preset('gallery', 'display') || 'grid';
+      const round = this.preset('media', 'radius') === 'round';
+      return {
+        display,
+        ratio: round ? '1/1' : (own.galleryratio || this.preset('gallery', 'ratio') || '3/2'),
+        perRow: Math.max(1, Number(own['columns' + bp] || this.preset('gallery', 'perrow-' + bp)) || 3),
+        gap: this.itemValueAt('gallery-gap') || '0.5rem',
+        radius: round ? '9999px' : this.mediaStyle.borderRadius,
+        visible: Number(own.galleryvisible) || 0,
+        // (the large one from the tablet on)
+        large: display === 'featured' && !['default', 'sm'].includes(this.bp),
+      };
+    },
+    galleryCount() {
+      return this.galleryShown.display === 'featured' ? 9 : this.galleryShown.perRow * 2;
+    },
+    galleryStyle() {
+      const g = this.galleryShown;
+      const base = { marginTop: this.guides ? 0 : this.introGap('media'), '--gap': g.gap };
+      if (g.display === 'masonry') return { ...base, columns: g.perRow, columnGap: g.gap };
+      return { ...base, display: 'grid', gridTemplateColumns: 'repeat(' + g.perRow + ', minmax(0, 1fr))', gridAutoFlow: 'dense', gap: g.gap };
+    },
+    galleryMoreStyle() {
+      return {
+        marginTop: this.guides ? 0 : this.itemValue('gallery-more-gap') || '1.5rem',
+        color: this.itemColor('gallery-button') || null,
       };
     },
     // media: the gap to the intro above (when there is one)
@@ -2159,6 +2212,19 @@ export default {
     // enlargement (as the frontend: its padding above them)
     // its two parts, for the guides: the last element and its space below,
     // the enlargement (none: 0)
+    // a gallery's sample photo: its format (masonry: alternating ones), the
+    // corners; one large: the first two columns and rows wide
+    galleryItemStyle(n) {
+      const g = this.galleryShown;
+      const masonry = ['4 / 3', '3 / 4', '1 / 1', '3 / 2', '2 / 3', '16 / 9'];
+      const style = {
+        aspectRatio: g.display === 'masonry' ? masonry[(n - 1) % masonry.length] : g.ratio.replace('/', ' / '),
+        borderRadius: g.radius,
+      };
+      if (g.display === 'masonry') { style.marginBottom = 'var(--gap)'; style.breakInside = 'avoid'; }
+      if (g.large && n === 1) { style.gridColumn = 'span 2'; style.gridRow = 'span 2'; style.aspectRatio = 'auto'; }
+      return style;
+    },
     introGapParts(field) {
       const idx = this.fields.indexOf(field);
       const prev = idx > 0 ? this.fields[idx - 1] : '';
@@ -2980,6 +3046,14 @@ export default {
   display: none;
 }
 /* a value's row hovered (guides on): its area tinted in its colour */
+/* media as a gallery: the sample photos; guides – the gaps between them
+   tinted (the photos cover the rest), stronger while the gap's row is
+   hovered; "Show all" as a pill */
+.pw-gallery-preview.has-guides { background: color-mix(in srgb, var(--pwgf-gallery-gap, #f97316) 25%, transparent); }
+.pw-gallery-preview.has-guides.is-hot { background: var(--pwgf-gallery-gap, #f97316); }
+.pw-gallery-preview.has-guides[data-display="masonry"] { background: none; }
+.pw-gallery-more { margin: 0; text-align: center; font-size: 0.75rem; }
+.pw-gallery-more span { display: inline-block; padding: 0.35rem 0.9rem; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
 .pw-logocloud-text-gap.is-hot::before { background: var(--pwgf-item-text-gap, transparent); }
 .pw-logocloud-gap.is-column.is-hot,
 .pw-steplist-step-gap.is-hot { background: var(--pwgf-item-gap, transparent); }

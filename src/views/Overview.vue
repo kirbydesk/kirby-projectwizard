@@ -1117,6 +1117,8 @@
                 :card-display="block.blockType === 'pwcardlets' && ['design', 'elements'].includes(currentBlockView) ? currentCardDisplay(block.blockType) : ''"
                 :logo-display="block.blockType !== 'pwlogocloud' ? '' : ['design', 'elements'].includes(currentBlockView) ? currentLogoDisplay(block.blockType) : (itemLayoutDefault(block.blockType, 'logo-display') || 'grid')"
                 :stats-view="block.blockType === 'pwstats' ? currentStatsView(block.blockType) : ''"
+                :media-view="block.blockType === 'pwmedia' && ['design', 'elements'].includes(currentBlockView) ? currentMediaView(block.blockType) : ''"
+                :gallery-display="block.blockType === 'pwmedia' && ['design', 'elements'].includes(currentBlockView) ? currentGalleryDisplay(block.blockType) : ''"
                 :design-view="currentBlockView === 'design'"
                 :elements-view="currentBlockView === 'elements'"
                 :highlight="hoveredVar"
@@ -2815,6 +2817,54 @@
               </div>
               <k-text size="tiny" class="k-help pw-card-help" :html="$t('prw.hint.mediaSpacing')" />
             </section>
+            <!-- media as a gallery: the gap between the images (per device),
+                 the gap to "Show all", that button's colour per variant -->
+            <section class="pw-card-section">
+              <div class="pw-card-heading-row">
+                <h3 class="pw-card-heading">{{ $t('prw.valuegroup.gallery') }}</h3>
+              </div>
+              <div class="pw-card pw-field-table">
+                <pw-block-values
+                  :bp.sync="itemBp"
+                  :defaults="blockValueDefaults[block.blockType]"
+                  :patch="valuesPatch(block.blockType)"
+                  :overrides="blockValueOverrides[block.blockType] || {}"
+                  :show-only="['gallery-gap', 'gallery-more-gap']"
+                  :hide-section-headers="true"
+                  @update:overrides="onBlockValueOverridesUpdate(block.blockType, $event)"
+                  @hover-var="hoveredVar = $event"
+                />
+              </div>
+            </section>
+            <section class="pw-card-section">
+              <div class="pw-card-heading-row">
+                <h3 class="pw-card-heading">{{ $t('prw.subtab.colors') }}</h3>
+                <span class="pw-pill pw-theme-switch" role="group">
+                  <button
+                    v-for="theme in themes"
+                    :key="'mgth-' + theme"
+                    type="button"
+                    class="pw-tool"
+                    :aria-pressed="currentItemColorTheme === theme ? 'true' : 'false'"
+                    @click="itemColorTheme = theme"
+                  >
+<span class="pw-variant-dot is-small" :style="{ backgroundColor: variantBackground(theme) }"></span>{{ $t('pw.option.' + theme) }}</button>
+                </span>
+              </div>
+              <div class="pw-card pw-field-table">
+                <pw-block-values
+                  :bp.sync="itemBp"
+                  :theme="currentItemColorTheme"
+                  :defaults="blockValueDefaults[block.blockType]"
+                  :patch="valuesPatch(block.blockType)"
+                  :overrides="blockValueOverrides[block.blockType] || {}"
+                  :show-only="['gallery-button']"
+                  :hide-section-headers="true"
+                  @update:overrides="onBlockValueOverridesUpdate(block.blockType, $event)"
+                  @hover-var="hoveredVar = $event"
+                />
+              </div>
+            </section>
             </template>
 
             <!-- stats: the number and its label, the tile (its surface, border
@@ -3254,6 +3304,8 @@ export default {
       cardPreviewDisplay: {},
       logoPreviewDisplay: {},
       statsPreviewView: {},
+      mediaPreviewView: {},
+      galleryPreviewDisplay: {},
       startCardDisplays: {},
       // the drawer tab shown in each block's start values
       startDrawerTab: {},
@@ -4319,6 +4371,17 @@ export default {
       if (this.statsPreviewView[blockType]) return this.statsPreviewView[blockType];
       return this.itemLayoutDefault(blockType, 'stats-view') || 'numbers';
     },
+    // media: shown as an image or a gallery (chosen above the preview, else
+    // the start value), the gallery's display
+    currentMediaView(blockType) {
+      if (this.mediaPreviewView[blockType]) return this.mediaPreviewView[blockType];
+      return this.blockOverrides[blockType]?.settings?.fields?.content?.media?.type?.default === 'gallery' ? 'gallery' : 'image';
+    },
+    currentGalleryDisplay(blockType) {
+      if (this.galleryPreviewDisplay[blockType]) return this.galleryPreviewDisplay[blockType];
+      return this.blockOverrides[blockType]?.settings?.fields?.content?.gallery?.display?.default
+        || this.blockConfigs[blockType]?.defaults?.settings?.fields?.content?.gallery?.display?.default || 'grid';
+    },
     currentLogoDisplay(blockType) {
       if (this.logoPreviewDisplay[blockType]) return this.logoPreviewDisplay[blockType];
       return this.itemLayoutDefault(blockType, 'logo-display') || 'grid';
@@ -4351,13 +4414,19 @@ export default {
       if (blockType === 'pwstats') {
         list.push({ key: 'stats-view', value: this.currentStatsView(blockType), options: ['numbers', 'bars', 'rings', 'columns', 'pie'], prefix: 'kirbyblock-stats.view.' });
       }
+      if (blockType === 'pwmedia') {
+        list.push({ key: 'media-view', value: this.currentMediaView(blockType), options: ['image', 'gallery'], prefix: 'pw.option.' });
+        if (this.currentMediaView(blockType) === 'gallery') {
+          list.push({ key: 'gallery-display', value: this.currentGalleryDisplay(blockType), options: ['grid', 'masonry', 'featured'], prefix: 'kirbyblock-media.display.' });
+        }
+      }
       if (blockType === 'pwcardlets') {
         list.push({ key: 'card-display', value: this.currentCardDisplay(blockType), options: ['stacked', 'overlay', 'overhang'], prefix: 'kirbyblock-cardlets.card-display.' });
       }
       return list;
     },
     onViewSwitch(blockType, { key, value }) {
-      const store = { layout: 'featurePreviewLayout', 'faq-style': 'faqPreviewStyle', 'step-style': 'stepPreviewStyle', 'hero-height': 'heroPreviewHeight', 'card-display': 'cardPreviewDisplay', 'logo-display': 'logoPreviewDisplay', 'stats-view': 'statsPreviewView' }[key];
+      const store = { layout: 'featurePreviewLayout', 'faq-style': 'faqPreviewStyle', 'step-style': 'stepPreviewStyle', 'hero-height': 'heroPreviewHeight', 'card-display': 'cardPreviewDisplay', 'logo-display': 'logoPreviewDisplay', 'stats-view': 'statsPreviewView', 'media-view': 'mediaPreviewView', 'gallery-display': 'galleryPreviewDisplay' }[key];
       if (store) this.$set(this[store], blockType, value);
     },
     currentStepStyle(blockType) {

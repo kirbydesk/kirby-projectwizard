@@ -73,7 +73,17 @@
             <div v-if="$slots.default" class="pw-panel-plugin" :style="pluginStyle"><slot /></div>
 
             <!-- media: the image, slideshow or video -->
-            <pw-panel-media v-if="isMedia" :content="content" :box-style="panelMediaStyle" :caption-style="captionStyle" />
+            <pw-panel-media v-if="isMedia && !isGallery" :content="content" :box-style="panelMediaStyle" :caption-style="captionStyle" />
+            <!-- media as a gallery: the block's images (the first ones only,
+                 then "Show all"), as the website -->
+            <template v-if="isGallery && panelGallery.length">
+              <div class="pw-gallery-preview" :data-display="galleryShown.display" :style="galleryStyle">
+                <div v-for="(image, i) in panelGalleryShown" :key="image.id || i" class="pw-gallery-item" :style="galleryItemStyle(i + 1)">
+                  <img :src="(image.image && image.image.url) || image.url" alt="" loading="lazy" />
+                </div>
+              </div>
+              <p v-if="panelGalleryShown.length < panelGallery.length" class="pw-gallery-more" :style="galleryMoreStyle"><span>{{ $t('kirbyblock-media.more', { count: panelGallery.length }) }}</span></p>
+            </template>
 
             <!-- logocloud: its logos, as many per row as set for the device,
                  square tiles or one height (flexible) -->
@@ -490,6 +500,15 @@ export default {
         // the heading's size steps (on the device shown), as the website's
         ...Object.fromEntries(['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'].map(step => ['--heading-size-' + step, this.sizeStep('heading', step)]).filter(([, value]) => value)),
       };
+    },
+    // the gallery's images (image files only), the first ones shown
+    panelGallery() {
+      const list = Array.isArray(this.content.gallery) ? this.content.gallery : [];
+      return list.filter(f => f && (f.url || f.image));
+    },
+    panelGalleryShown() {
+      const visible = this.galleryShown.visible;
+      return visible > 0 ? this.panelGallery.slice(0, visible) : this.panelGallery;
     },
     // the media's box: the block's size (none set: full width) and
     // alignment, the corners switched on with the element's radii, the gap
@@ -1216,4 +1235,8 @@ export default {
   height: var(--pw-icon-size, 1em);
   fill: currentColor;
 }
+.pw-gallery-item { overflow: hidden; }
+.pw-gallery-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pw-gallery-preview[data-display="masonry"] .pw-gallery-item { aspect-ratio: auto !important; }
+.pw-gallery-preview[data-display="masonry"] .pw-gallery-item img { height: auto; }
 </style>
