@@ -34,7 +34,9 @@
                   <div class="pw-media-preview-img pw-media-preview-empty" :style="mediaPreviewStyle(theme)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
                   </div>
-                  <div class="pw-media-preview-img pw-media-preview-photo" :style="mediaPreviewStyle(theme)">
+                  <!-- (the magnifier on hover: large in the middle, the picture
+                       dimmed if set – shown so here) -->
+                  <div class="pw-media-preview-img pw-media-preview-photo" :class="{ 'is-zoom-hover': zoomValue('image-zoom-display', 'corner') === 'hover', 'is-zoom-dim': zoomValue('image-zoom-display', 'corner') === 'hover' && zoomValue('image-zoom-dim', 'on') === 'on' }" :style="mediaPreviewStyle(theme)">
                     <span class="pw-media-preview-zoom" :style="{ color: mediaColor(theme, 'element-image-zoom'), backgroundColor: mediaColor(theme, 'element-image-zoom-background') }">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     </span>
@@ -307,7 +309,7 @@
             <!-- the base font size only while the step "normal" is chosen; the
                  button's and media's corner radii only for custom corners -->
             <div
-              v-else-if="!(field.varName.endsWith('-font-size') && fontSizesForGroup(stInfo(st).elementKey) && stepOf(stInfo(st).elementKey) !== 'normal') && !(field.varName === 'button-border-radius' && buttonShape() !== 'custom') && !(field.varName === 'media-radius' && mediaShape() !== 'custom') && !(['button-width', 'button-content-align'].includes(field.varName) && buttonWidthMode() !== 'manual') && !hiddenGlowVar(field.varName) && !hiddenBreadcrumbVar(field.varName)"
+              v-else-if="!(field.varName.endsWith('-font-size') && fontSizesForGroup(stInfo(st).elementKey) && stepOf(stInfo(st).elementKey) !== 'normal') && !(field.varName === 'button-border-radius' && buttonShape() !== 'custom') && !(field.varName === 'media-radius' && mediaShape() !== 'custom') && !(['button-width', 'button-content-align'].includes(field.varName) && buttonWidthMode() !== 'manual') && !hiddenGlowVar(field.varName) && !hiddenBreadcrumbVar(field.varName) && !hiddenZoomVar(field.varName)"
               :key="'vf-' + gIdx + '-' + fIdx"
               class="pw-field-row"
               :data-guide="guideType(field.varName)"
@@ -1410,6 +1412,10 @@ export default {
       if (varName.startsWith('button-glow')) {
         return options.map(o => ({ value: o, text: this.$t('prw.glow.' + o) }));
       }
+      // the magnifier: its own words (in the corner / on hover, on / off)
+      if (varName.startsWith('image-zoom-')) {
+        return options.map(o => ({ value: o, text: this.$t('prw.zoom.' + o) }));
+      }
       // the tagline's line: its own words (flowing: only a straight patterned line moves)
       if (varName.startsWith('tagline-leadline')) {
         return options.map(o => ({ value: o, text: this.$t('prw.leadline.' + o) }));
@@ -1768,6 +1774,14 @@ export default {
       return text && text !== key ? text : null;
     },
     // a breadcrumb setting (the project's value over the default)
+    // the magnifier's display and dimming (Elements › Media › Zoom icon)
+    zoomValue(name, start) {
+      return this.getOverrideValue(name) || this.elementDefaults.media?.vars?.[name]?.value || start;
+    },
+    // dimming: only for the magnifier on hover
+    hiddenZoomVar(varName) {
+      return varName === 'image-zoom-dim' && this.zoomValue('image-zoom-display', 'corner') !== 'hover';
+    },
     breadcrumbValue(name, start) {
       return this.getOverrideValue(name) || this.elementDefaults.breadcrumb?.vars?.[name]?.value || start;
     },
@@ -1804,6 +1818,8 @@ export default {
     varCategory(varName) {
       // the breadcrumb: whether and how it is shown
       if (['breadcrumb-show', 'breadcrumb-position', 'breadcrumb-separator', 'breadcrumb-home', 'breadcrumb-current', 'breadcrumb-spacing'].includes(varName)) return 'display';
+      // media: the magnifier's display and dimming with its colours
+      if (varName.startsWith('image-zoom-')) return 'zoom';
       // buttons: the glow (per button style) in a card of its own
       if (varName.startsWith('button-glow')) return 'glow';
       // the tagline's line: its card
@@ -2184,6 +2200,28 @@ export default {
 .pw-media-preview-zoom svg {
   width: 16px;
   height: 16px;
+}
+/* the magnifier on hover (media-image.css): large in the middle, round,
+   the picture dimmed if set – shown as it looks then */
+.pw-media-preview-photo.is-zoom-hover .pw-media-preview-zoom {
+  right: auto;
+  bottom: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.9rem;
+  border-radius: 50%;
+  z-index: 1;
+}
+.pw-media-preview-photo.is-zoom-hover .pw-media-preview-zoom svg {
+  width: 24px;
+  height: 24px;
+}
+.pw-media-preview-photo.is-zoom-dim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.28);
 }
 /* preview buttons: colours per state from variables (hover/active as in
    the frontend) */
