@@ -617,7 +617,8 @@ export default {
         perRow: Math.max(1, Number(own['columns' + bp] || this.preset('gallery', 'perrow-' + bp)) || 3),
         gap: this.itemValueAt('gallery-gap') || '0.5rem',
         radius: round ? '9999px' : this.mediaStyle.borderRadius,
-        visible: Number(own.galleryvisible) || 0,
+        // (the first ones only: "limit")
+        visible: own.gallerylimit === 'limit' ? Number(own.galleryvisible) || 0 : 0,
         // (the large one from the tablet on)
         large: display === 'featured' && !['default', 'sm'].includes(this.bp),
       };
