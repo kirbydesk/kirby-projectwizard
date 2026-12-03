@@ -35,9 +35,9 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
                   </div>
                   <!-- (the magnifier on hover: large in the middle, the picture
-                       dimmed if set – shown so here) -->
+                       dimmed if set – shown so here; hidden: none) -->
                   <div class="pw-media-preview-img pw-media-preview-photo" :class="{ 'is-zoom-hover': zoomValue('image-zoom-display', 'corner') === 'hover', 'is-zoom-dim': zoomValue('image-zoom-display', 'corner') === 'hover' && zoomValue('image-zoom-dim', 'on') === 'on' }" :style="mediaPreviewStyle(theme)">
-                    <span class="pw-media-preview-zoom" :style="{ color: mediaColor(theme, 'element-image-zoom'), backgroundColor: mediaColor(theme, 'element-image-zoom-background') }">
+                    <span v-if="zoomValue('image-zoom-display', 'corner') !== 'hidden'" class="pw-media-preview-zoom" :style="{ color: mediaColor(theme, 'element-image-zoom'), backgroundColor: mediaColor(theme, 'element-image-zoom-background') }">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     </span>
                   </div>
@@ -1283,6 +1283,8 @@ export default {
         colors['element-tagline-leadline'] = Object.fromEntries(Object.keys(text).map(t => [t, this.getColorOverrideValue(t, 'element-tagline-text') || text[t]]));
       }
       if (section === 'glow') return this.glowValue('button-glow', 'off') !== 'off' && this.glowValue('button-glow-color', 'cyan') === 'custom' ? this.groupedFields({ ...group, colors }, 'colors') : [];
+      // the magnifier's colours: not when it is hidden
+      if (section === 'zoom' && this.zoomValue('image-zoom-display', 'corner') === 'hidden') return [];
       if (!hasStates) return this.groupedFields({ ...group, colors }, 'colors');
       // hover/active colours: one row per colour with the three states as a
       // 3×1 grid (Normal | Hover | Active)
