@@ -973,9 +973,9 @@ export default {
     },
     navPreviewBarStyle(device) {
       const d = device || 'desktop';
-      const bgColor = this.navGet(d + '-background') || this.navDef(d, d + '-background') ||
+      const bgColor = this.navGet(d + '-bgcolor') || this.navDef(d, d + '-bgcolor') ||
         this.navColorField(d, d + '-color', d + '-bgcolor') ||
-        (d === 'tablet' ? (this.navGet('desktop-background') || this.navDef('desktop', 'desktop-background')) : '') || '#FFFFFF';
+        (d === 'tablet' ? (this.navGet('desktop-bgcolor') || this.navDef('desktop', 'desktop-bgcolor')) : '') || '#FFFFFF';
       const height = this.navGet(d + '-height') || this.navDef(d, d + '-height');
       return { backgroundColor: bgColor, height: height };
     },

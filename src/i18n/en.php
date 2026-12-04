@@ -479,7 +479,7 @@
 	'prw.prop.desktop-logo-align' => 'Alignment',
 	'prw.prop.desktop-logo-display-height' => 'Height',
 	'prw.prop.desktop-logo-padding' => 'Padding',
-	'prw.prop.desktop-background' => 'Background',
+	'prw.prop.desktop-bgcolor' => 'Background',
 	'prw.prop.desktop-textcolor' => 'Link',
 	'prw.prop.desktop-textcolor-hover' => 'Link <span class="pw-state-pill pw-state-hover">:Hover</span>',
 	'prw.prop.desktop-textcolor-active' => 'Link <span class="pw-state-pill pw-state-active">:Active</span>',
