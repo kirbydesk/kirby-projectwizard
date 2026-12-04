@@ -1,5 +1,7 @@
 <template>
-  <k-panel-inside class="pw-wizard" :data-preview="showPreview ? 'on' : 'off'" :data-full="fullWidthPage ? 'true' : null" :style="{ '--pw-body-background': bodyBackgroundColor}">
+  <!-- (its data-preview, data-full and the body background: set on the
+       element by wizardAttrs – Kirby 6 passes them on to it once only) -->
+  <k-panel-inside class="pw-wizard">
     <!-- Header in Kirby's topbar (like kirby-explorer): tabs as a pill, save buttons -->
     <pw-portal to=".pw-wizard .k-topbar">
       <div ref="topbar" class="pw-topbar">
@@ -24,7 +26,7 @@
               <nav class="k-navigate">
                 <template v-for="(tab, idx) in projectMenuTabs.map(key => globalTabs.find(t => t.key === key)).filter(Boolean)">
                   <button
-                    :key="tab.key"
+
                     type="button"
                     class="k-dropdown-item k-button pw-menu-item"
                     data-has-text="true"
@@ -144,11 +146,11 @@
               <k-dropdown-content :ref="'pluginMenu-' + tab.key" align-x="start">
                 <nav class="k-navigate">
                   <template v-for="(item, i) in (pluginMenus[tab.key] || [])">
-                    <hr v-if="item === '-'" :key="'sep-' + i" />
-                    <p v-else-if="item.heading" :key="'head-' + i" class="pw-menu-heading">{{ item.heading }}</p>
+                    <hr v-if="item === '-'" />
+                    <p v-else-if="item.heading" class="pw-menu-heading">{{ item.heading }}</p>
                     <button
                       v-else
-                      :key="'item-' + i"
+
                       type="button"
                       class="k-dropdown-item k-button pw-menu-item"
                       data-has-text="true"
@@ -278,11 +280,11 @@
             <k-dropdown-content ref="batchMenu" align-x="end">
               <nav class="k-navigate">
                 <template v-for="(lang, i) in batch.languages">
-                  <hr v-if="i" :key="'sep-' + lang.code" />
-                  <p :key="'head-' + lang.code" class="pw-menu-heading">{{ lang.name }}</p>
+                  <hr v-if="i" />
+                  <p class="pw-menu-heading">{{ lang.name }}</p>
                   <button
                     v-for="mode in ['missing', 'all']"
-                    :key="lang.code + '-' + mode"
+
                     type="button"
                     class="k-dropdown-item k-button pw-menu-item"
                     data-has-text="true"
@@ -386,7 +388,7 @@
                       <k-icon type="prw-guides" />
                     </button>
                   </div>
-                  <pw-device-select v-model="blocksPreviewBp" />
+                  <pw-device-select :value="blocksPreviewBp" @input="blocksPreviewBp = $event" />
                 </div>
                 <div class="pw-block-preview-body" :style="blockPreviewBodyStyle">
                       <!-- the outer spacing (block layout) around the tile; the guides
@@ -801,10 +803,10 @@
           <!-- Elements -->
           <div v-show="globalActiveTab === 'elements'" class="pw-wizard-global-content">
             <pw-global-elements-styles
-              :guides.sync="previewGuides"
+              :guides="previewGuides" @update:guides="previewGuides = $event"
               :preview-active="activeTab === 'global' && globalActiveTab === 'elements'"
               :themes="themes"
-              :selected-element.sync="selectedElement"
+              :selected-element="selectedElement" @update:selectedElement="selectedElement = $event"
               :element-defaults="elementDefaults"
               :element-overrides="elementOverrides"
               :saved-overrides="originalElementOverrides"
@@ -816,7 +818,7 @@
               :font-overrides="fontOverrides"
               :body-default-font="bodyDefaultFont"
               @update:overrides="onElementOverridesUpdate"
-              @update:font-overrides="onFontOverridesUpdate"
+              @update:fontOverrides="onFontOverridesUpdate"
             />
           </div>
 
@@ -904,7 +906,7 @@
                  to open and close; the plus takes an entry into the JSON -->
             <pw-portal to=".pw-wizard .pw-preview-column">
               <div v-show="activeTab === 'global' && globalActiveTab === 'patches'" class="pw-patches-tree">
-                <k-text class="k-help pw-patches-intro" :html="$t('prw.patches.tree', { plus: '<span class=&quot;pw-json-add pw-json-add-inline&quot; aria-hidden=&quot;true&quot;><svg class=&quot;k-icon&quot; viewBox=&quot;0 0 24 24&quot;><use href=&quot;#icon-add&quot;></use></svg></span>' })" />
+                <k-text class="k-help pw-patches-intro" :html="$t('prw.patches.tree', { plus: '<span class=&quot;pw-json-add pw-json-add-inline&quot; aria-hidden=&quot;true&quot;><svg class=&quot;k-icon&quot; viewBox=&quot;0 0 24 24&quot;><use href=&quot;' + addIconHref + '&quot;></use></svg></span>' })" />
                 <ul class="pw-json-children pw-json-root">
                   <pw-json-node
                     v-for="block in blocks"
@@ -1101,11 +1103,11 @@
                 :body-default-font="bodyDefaultFont"
                 :body-background="bodyBackgroundColor"
                 :themes="themes"
-                :guides.sync="previewGuides"
+                :guides="previewGuides" @update:guides="previewGuides = $event"
                 :with-block-guides="currentBlockView === 'defaults'"
                 :guide-colors="activeTab === block.blockType ? previewGuideColors : null"
                 :theme-colors="variantColors"
-                :bp.sync="itemBp"
+                :bp="itemBp" @update:bp="itemBp = $event"
                 :value-defaults="blockValueDefaults[block.blockType] || {}"
                 :value-overrides="shownValueOverrides(block.blockType)"
                 :step-style="block.blockType === 'pwsteplist' && ['design', 'elements'].includes(currentBlockView) ? currentStepStyle(block.blockType) : ''"
@@ -1143,7 +1145,7 @@
               :overrides="blockOverrides[block.blockType] || {}"
               :writer-active="writerActive[block.blockType] !== false"
               @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-              @update:writer-active="$set(writerActive, block.blockType, $event)"
+              @update:writerActive="$set(writerActive, block.blockType, $event)"
               @drawer-tab="$set(startDrawerTab, block.blockType, $event)"
             />
             <!-- the items' corners (cardlets): a card in the layout tab -->
@@ -1161,7 +1163,7 @@
                     :overrides="blockOverrides[block.blockType] || {}"
                     :writer-active="writerActive[block.blockType] !== false"
                     @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                    @update:writer-active="$set(writerActive, block.blockType, $event)"
+                    @update:writerActive="$set(writerActive, block.blockType, $event)"
                   />
                 </div>
                 <k-text size="tiny" class="k-help pw-card-help" :html="$t('prw.hint.itemCorners')" />
@@ -1180,7 +1182,7 @@
               :overrides="blockOverrides[block.blockType] || {}"
               :writer-active="writerActive[block.blockType] !== false"
               @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-              @update:writer-active="$set(writerActive, block.blockType, $event)"
+              @update:writerActive="$set(writerActive, block.blockType, $event)"
             />
           </div>
 
@@ -1257,7 +1259,7 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-spacing']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <!-- standard: the global elements' values, grey (not editable here;
                      no guides – they show only for the block's own values) -->
@@ -1288,7 +1290,7 @@
                   <pw-block-values
                     v-for="el in ownSpacingElements(block.blockType)"
                     :key="'os-' + el"
-                    :bp.sync="itemBp"
+                    :bp="itemBp" @update:bp="itemBp = $event"
                     :defaults="blockValueDefaults[block.blockType]"
                     :patch="valuesPatch(block.blockType)"
                     :overrides="blockValueOverrides[block.blockType] || {}"
@@ -1328,7 +1330,7 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-entry-' + part.key]"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <!-- standard: the global values, grey (not editable here) -->
                 <template v-if="itemLayoutDefault(block.blockType, 'item-entry-' + part.key) !== 'own'">
@@ -1353,7 +1355,7 @@
                   <pw-block-values
                     v-for="name in part.rows"
                     :key="'oe-' + name"
-                    :bp.sync="itemBp"
+                    :bp="itemBp" @update:bp="itemBp = $event"
                     :defaults="blockValueDefaults[block.blockType]"
                     :patch="valuesPatch(block.blockType)"
                     :overrides="blockValueOverrides[block.blockType] || {}"
@@ -1398,7 +1400,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -1418,11 +1420,11 @@
                     :writer-active="writerActive[block.blockType] !== false"
                     :layout-keys="['item-shape']"
                     @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                    @update:writer-active="$set(writerActive, block.blockType, $event)"
+                    @update:writerActive="$set(writerActive, block.blockType, $event)"
                   />
                   <pw-block-values
                     v-if="isItemRadiusVisible(block.blockType)"
-                    :bp.sync="itemBp"
+                    :bp="itemBp" @update:bp="itemBp = $event"
                     :defaults="blockValueDefaults[block.blockType]"
                     :patch="valuesPatch(block.blockType)"
                     :overrides="blockValueOverrides[block.blockType] || {}"
@@ -1444,11 +1446,11 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="[stepValueKey(block.blockType, 'item-number-align')]"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
                   v-if="currentStepStyle(block.blockType) !== 'centered' && stepAlign(block.blockType) === 'top'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -1459,7 +1461,7 @@
                   @hover-var="hoveredVar = $event"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -1473,7 +1475,7 @@
                 <!-- "connected": the width of the line (its colour: colours card) -->
                 <pw-block-values
                   v-if="currentStepStyle(block.blockType) === 'connected'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -1506,7 +1508,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :labels="stepColorLabels(block.blockType)"
                   :theme="currentItemColorTheme"
                   :defaults="blockValueDefaults[block.blockType]"
@@ -1526,7 +1528,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :labels="{ 'item-gap': $t('prw.label.betweenSteps') }"
                   :guides="rowGuides(['item-gap', 'item-text-gap'])"
                   :defaults="blockValueDefaults[block.blockType]"
@@ -1551,7 +1553,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -1578,10 +1580,10 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-format']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :labels="itemLayoutDefault(block.blockType, 'item-format') === 'flexible' ? { 'item-size': $t('prw.label.height') } : {}"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -1601,7 +1603,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -1618,12 +1620,12 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-marquee-bleed', 'item-marquee-edges']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <!-- (the soft edges' width: only with soft edges) -->
                 <pw-block-values
                   v-if="marqueeSoft(block.blockType)"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -1648,10 +1650,10 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-shape']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   v-if="isItemRadiusVisible(block.blockType)"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -1670,7 +1672,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :labels="{ 'item-padding': $t('prw.label.leftRight'), 'item-padding-y': $t('prw.label.topBottom') }"
                   :guides="rowGuides(['item-padding', 'item-padding-y'])"
                   :defaults="blockValueDefaults[block.blockType]"
@@ -1701,7 +1703,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :labels="{ 'item-background': $t('prw.label.backgroundColor') }"
                   :theme="currentItemColorTheme"
                   :defaults="blockValueDefaults[block.blockType]"
@@ -1721,7 +1723,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['item-gap'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -1732,7 +1734,7 @@
                   @hover-var="hoveredVar = $event"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['item-row-gap'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -1743,7 +1745,7 @@
                   @hover-var="hoveredVar = $event"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['item-text-gap'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -1778,7 +1780,7 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-title-style']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
               </div>
             </section>
@@ -1797,7 +1799,7 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-icon-position']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <template v-if="itemLayoutDefault(block.blockType, 'item-icon-position') !== 'none'">
                 <pw-block-settings
@@ -1809,11 +1811,11 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-icon-align']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
                   v-if="itemLayoutDefault(block.blockType, 'item-icon-position') === 'left' && itemLayoutDefault(block.blockType, 'item-icon-align') !== 'center'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -1824,7 +1826,7 @@
                   @hover-var="hoveredVar = $event"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -1834,7 +1836,7 @@
                   @hover-var="hoveredVar = $event"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['item-icon-gap'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -1852,7 +1854,7 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-icon-style']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 </template>
               </div>
@@ -1872,10 +1874,10 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-shape']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   v-if="isItemRadiusVisible(block.blockType)"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -1886,7 +1888,7 @@
                   @hover-var="hoveredVar = $event"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['item-icon-tile-padding'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -1917,7 +1919,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :theme="currentItemColorTheme"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -1929,7 +1931,7 @@
                 />
                 <pw-block-values
                   v-if="itemLayoutDefault(block.blockType, 'item-icon-style') === 'tile'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :theme="currentItemColorTheme"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -1960,7 +1962,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['item-gap'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -1975,7 +1977,7 @@
                      offset (from tablet on); on mobile the intro stays on top -->
                 <pw-block-values
                   v-if="currentFeatureLayout(block.blockType) === 'split' && itemBp !== 'default'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -1995,13 +1997,13 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-offset-align']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <!-- the gap to the intro above: offset, only on mobile (there the
                      intro is above the features) -->
                 <pw-block-values
                   v-if="currentFeatureLayout(block.blockType) !== 'split' || itemBp === 'default'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['item-text-gap'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2032,7 +2034,7 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-icon']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <template v-if="itemLayoutDefault(block.blockType, 'item-icon') !== 'none'">
                 <pw-block-settings
@@ -2043,10 +2045,10 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-icon-position']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -2056,7 +2058,7 @@
                   @hover-var="hoveredVar = $event"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -2085,7 +2087,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -2097,7 +2099,7 @@
                 />
                 <pw-block-values
                   v-if="currentFaqStyle(block.blockType) === 'cards'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -2109,7 +2111,7 @@
                 />
                 <pw-block-values
                   v-if="currentFaqStyle(block.blockType) === 'cards'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -2127,11 +2129,11 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-shape']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
                   v-if="currentFaqStyle(block.blockType) === 'cards' && itemLayoutDefault(block.blockType, 'item-shape') !== 'square'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -2149,11 +2151,11 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-divider']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
                   v-if="currentFaqStyle(block.blockType) !== 'cards' && itemLayoutDefault(block.blockType, 'item-divider') !== 'disabled'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -2163,7 +2165,7 @@
                   @hover-var="hoveredVar = $event"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -2182,7 +2184,7 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-answer-width']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
               </div>
             </section>
@@ -2203,7 +2205,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :theme="currentItemColorTheme"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2215,7 +2217,7 @@
                 />
                 <pw-block-values
                   v-if="itemLayoutDefault(block.blockType, 'item-icon') !== 'none'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :theme="currentItemColorTheme"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2227,7 +2229,7 @@
                 />
                 <pw-block-values
                   v-if="currentFaqStyle(block.blockType) !== 'cards' && itemLayoutDefault(block.blockType, 'item-divider') !== 'disabled'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :theme="currentItemColorTheme"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2239,7 +2241,7 @@
                 />
                 <pw-block-values
                   v-if="currentFaqStyle(block.blockType) === 'cards'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :theme="currentItemColorTheme"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2270,7 +2272,7 @@
               <div class="pw-card pw-field-table">
                 <pw-block-values
                   v-if="currentFeatureLayout(block.blockType) === 'split' && itemBp !== 'default'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -2289,11 +2291,11 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-offset-align']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
                   v-if="currentFeatureLayout(block.blockType) !== 'split' || itemBp === 'default'"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -2356,7 +2358,7 @@
                 </div>
                 <pw-block-values
                   v-else
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :labels="{ ['height-' + currentHeroHeight(block.blockType)]: $t('prw.label.height') }"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2389,7 +2391,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -2412,7 +2414,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['item-padding-x', 'item-padding-y'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2440,10 +2442,10 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-shape']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   v-if="isItemRadiusVisible(block.blockType)"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2481,10 +2483,10 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-border']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   v-if="isItemBorderEnabled(block.blockType)"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2496,7 +2498,7 @@
                 />
                 <pw-block-values
                   v-if="isItemBorderEnabled(block.blockType)"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :theme="currentItemColorTheme"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2516,7 +2518,7 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-shadow']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
               </div>
               <k-text size="tiny" class="k-help pw-card-help" :html="$t('prw.hint.cardletsBorder')" />
@@ -2545,11 +2547,11 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="glowLayoutKeys(block.blockType)"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
                   v-if="isGlowCustom(block.blockType)"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :theme="currentItemColorTheme"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2588,9 +2590,9 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="[{ default: 'item-image-ratio', lg: 'item-image-ratio-lg', xl: 'item-image-ratio-xl' }[itemBp] || 'item-image-ratio']"
                   :row-bp="itemBp"
-                  @update:row-bp="itemBp = $event"
+                  @update:rowBp="itemBp = $event"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
               </div>
               <!-- on the image: the ratio per device, the overlay's strength (the
@@ -2605,9 +2607,9 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="[{ default: 'item-ratio', lg: 'item-ratio-lg', xl: 'item-ratio-xl' }[itemBp] || 'item-ratio']"
                   :row-bp="itemBp"
-                  @update:row-bp="itemBp = $event"
+                  @update:rowBp="itemBp = $event"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
                   :defaults="blockValueDefaults[block.blockType]"
@@ -2630,12 +2632,12 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="[{ default: 'item-cutout-ratio', lg: 'item-cutout-ratio-lg', xl: 'item-cutout-ratio-xl' }[itemBp] || 'item-cutout-ratio']"
                   :row-bp="itemBp"
-                  @update:row-bp="itemBp = $event"
+                  @update:rowBp="itemBp = $event"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['item-overhang'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2661,7 +2663,7 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-link-style']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <!-- at the card's bottom or right after the text -->
                 <pw-block-settings
@@ -2672,7 +2674,7 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-link-position']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-settings
                   v-if="isItemLinkStyleButton(block.blockType)"
@@ -2684,7 +2686,7 @@
                   :layout-keys="['item-button-style']"
                   :variants="activeVariants"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-settings
                   v-if="!isItemLinkStyleButton(block.blockType)"
@@ -2695,7 +2697,7 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-link-decoration', 'item-link-icon']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
               </div>
               <k-text size="tiny" class="k-help pw-card-help" :html="$t('prw.hint.cardletsLink')" />
@@ -2717,7 +2719,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :theme="currentItemColorTheme"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2736,7 +2738,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :labels="{ 'item-gap': $t('prw.label.betweenCards') }"
                   :guides="rowGuides(['item-gap'])"
                   :defaults="blockValueDefaults[block.blockType]"
@@ -2748,7 +2750,7 @@
                   @hover-var="hoveredVar = $event"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['item-tagline-spacing'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2759,7 +2761,7 @@
                   @hover-var="hoveredVar = $event"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['item-heading-spacing'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2770,7 +2772,7 @@
                   @hover-var="hoveredVar = $event"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['item-cta-gap'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2781,7 +2783,7 @@
                   @hover-var="hoveredVar = $event"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['item-text-gap'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2804,7 +2806,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['item-text-gap'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2825,7 +2827,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -2853,7 +2855,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :theme="currentItemColorTheme"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -2876,7 +2878,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -2893,7 +2895,7 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-align']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
               </div>
             </section>
@@ -2920,10 +2922,10 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="statsVariantKeys"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -2940,7 +2942,7 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-shadow']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
               </div>
             </section>
@@ -2968,11 +2970,11 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="glowLayoutKeys(block.blockType)"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
                   v-if="isGlowCustom(block.blockType)"
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :theme="currentItemColorTheme"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -3001,7 +3003,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :theme="currentItemColorTheme"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -3019,7 +3021,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -3036,7 +3038,7 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-bar-corners', 'item-pie']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
               </div>
             </section>
@@ -3053,10 +3055,10 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-count']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -3073,10 +3075,10 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-motion']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -3093,7 +3095,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -3114,7 +3116,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -3131,10 +3133,10 @@
                   :writer-active="writerActive[block.blockType] !== false"
                   :layout-keys="['item-box-position', 'item-image-ratio']"
                   @update:overrides="onBlockOverridesUpdate(block.blockType, $event)"
-                  @update:writer-active="$set(writerActive, block.blockType, $event)"
+                  @update:writerActive="$set(writerActive, block.blockType, $event)"
                 />
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
                   :overrides="blockValueOverrides[block.blockType] || {}"
@@ -3157,7 +3159,7 @@
               </div>
               <div class="pw-card pw-field-table">
                 <pw-block-values
-                  :bp.sync="itemBp"
+                  :bp="itemBp" @update:bp="itemBp = $event"
                   :guides="rowGuides(['column-gap', 'row-gap'])"
                   :defaults="blockValueDefaults[block.blockType]"
                   :patch="valuesPatch(block.blockType)"
@@ -3602,6 +3604,15 @@ export default {
     pendingPageCount() {
       return Object.keys(this.pendingCounts).length;
     },
+    // the "add" icon in a help text (Kirby 6: from its icon file, see k-icon)
+    addIconHref() {
+      const urls = this.$panel && this.$panel.urls;
+      return urls && urls.icons ? urls.icons + '#icon-add' : '#icon-add';
+    },
+    // the wizard's own attributes (see the template)
+    wizardAttrs() {
+      return { preview: this.showPreview ? 'on' : 'off', full: this.fullWidthPage ? 'true' : null, background: this.bodyBackgroundColor };
+    },
     // pages without the preview column: the AI pages over the full width
     fullWidthPage() {
       return this.activeTab === 'global' && (['welcome', 'translate', 'generator'].includes(this.globalActiveTab) || (!!this.currentPluginTab && !this.pluginPreview));
@@ -3788,6 +3799,9 @@ export default {
     },
   },
   watch: {
+    wizardAttrs(attrs) {
+      this.applyWizardAttrs(attrs);
+    },
     // the usage tab opened (or another block's): its pages fetched anew
     currentBlockView(view) { if (view === 'usage') this.loadUsagePages(this.activeTab); },
     activeTab(tab) { if (this.currentBlockView === 'usage') this.loadUsagePages(tab); },
@@ -3900,6 +3914,7 @@ export default {
     this.scanGuideOrder();
   },
   mounted() {
+    this.applyWizardAttrs(this.wizardAttrs);
     this.scanGuideOrder();
     // the topbar: save buttons with their icon only while the room is short
     if (typeof ResizeObserver !== 'undefined' && this.$refs.topbar) {
@@ -3913,6 +3928,14 @@ export default {
     if (this._patchesObserver) this._patchesObserver.disconnect();
   },
   methods: {
+    applyWizardAttrs(attrs) {
+      const el = this.$el;
+      if (!el || !el.setAttribute) return;
+      el.setAttribute('data-preview', attrs.preview);
+      if (attrs.full) el.setAttribute('data-full', attrs.full);
+      else el.removeAttribute('data-full');
+      el.style.setProperty('--pw-body-background', attrs.background);
+    },
     async load() {
       try {
         const res = await this.$api.get('projectwizard/blocks');

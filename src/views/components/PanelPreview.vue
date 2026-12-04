@@ -115,11 +115,13 @@ export default {
       return this.data ? this.data.blocks[this.type] : null;
     },
     themeList() {
-      return themes(this.data.variants);
+      // (before the project's values are loaded: the default one)
+      return themes(this.data && this.data.variants);
     },
     // the variants' backgrounds (the dots of the switch)
     variantColors() {
-      const g = this.data.global;
+      const g = this.data && this.data.global;
+      if (!g) return {};
       return Object.fromEntries(this.themeList.map((t) => [t, ((g.overrides.global || {})[t] || {})['block-background'] || g.defaults.colors?.colors?.['block-background']?.[t] || '#ffffff']));
     },
     shownTheme() {

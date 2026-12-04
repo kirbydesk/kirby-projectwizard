@@ -38,21 +38,21 @@
                 <span v-if="headingMarked && headingBlend" class="pw-panel-marked-stack">
                   <span class="pw-panel-marked-bars" :style="{ mixBlendMode: headingBlend }" aria-hidden="true">
                     <template v-for="(line, i) in headingLines">
-                      <br v-if="i" :key="'bbr-' + i" />
-                      <span :key="'bl-' + i" class="pw-panel-marked" :style="{ ...markedStyle, color: 'transparent' }" v-html="line"></span>
+                      <br v-if="i" />
+                      <span class="pw-panel-marked" :style="{ ...markedStyle, color: 'transparent' }" v-html="line"></span>
                     </template>
                   </span>
                   <span class="pw-panel-marked-text">
                     <template v-for="(line, i) in headingLines">
-                      <br v-if="i" :key="'tbr-' + i" />
-                      <span :key="'tl-' + i" class="pw-panel-marked" :style="{ ...markedStyle, backgroundColor: 'transparent' }" v-html="line"></span>
+                      <br v-if="i" />
+                      <span class="pw-panel-marked" :style="{ ...markedStyle, backgroundColor: 'transparent' }" v-html="line"></span>
                     </template>
                   </span>
                 </span>
                 <template v-else-if="headingMarked">
                   <template v-for="(line, i) in headingLines">
-                    <br v-if="i" :key="'br-' + i" />
-                    <span :key="'l-' + i" class="pw-panel-marked" :style="markedStyle" v-html="line"></span>
+                    <br v-if="i" />
+                    <span class="pw-panel-marked" :style="markedStyle" v-html="line"></span>
                   </template>
                 </template>
                 <span v-else v-html="headingLines.join('<br>')"></span>
@@ -108,13 +108,13 @@
             <!-- (errors shown: the note above, as after sending with gaps) -->
             <div v-if="cfErrors" class="pw-cf-message" :style="cfErrorBoxStyle">{{ $t('formwizard.invalid') }}</div>
             <template v-for="(field, i) in cfFields">
-              <div v-if="field.type === 'fwinfo'" :key="'cf-' + i" class="pw-cf-heading" :style="cfInfoStyle"><div :style="cfInfoHeadingStyle">{{ field.label }}</div><div v-if="field.text" class="pw-cf-info-text" :class="{ 'is-own': !!(itemColor('info-text') || itemColor('field-help')) }" :style="{ color: itemColor('info-text') || itemColor('field-help') || null }">{{ field.text }}</div></div>
-              <div v-else-if="field.type === 'fwconsent'" :key="'cf-' + i" class="pw-cf-consent" :style="cfConsentStyle">
+              <div v-if="field.type === 'fwinfo'" class="pw-cf-heading" :style="cfInfoStyle"><div :style="cfInfoHeadingStyle">{{ field.label }}</div><div v-if="field.text" class="pw-cf-info-text" :class="{ 'is-own': !!(itemColor('info-text') || itemColor('field-help')) }" :style="{ color: itemColor('info-text') || itemColor('field-help') || null }">{{ field.text }}</div></div>
+              <div v-else-if="field.type === 'fwconsent'" class="pw-cf-consent" :style="cfConsentStyle">
                 <span class="pw-cf-check" :class="{ 'is-on': cfChecked['c' + i] }" :style="cfCheckStyle('c' + i)" @click.stop="cfToggle('c' + i)"></span>
                 <span>{{ field.text || field.label }}<span v-if="field.required" :style="cfStarStyle">&nbsp;*</span></span>
                 <span v-if="cfError(field)" class="pw-cf-error is-consent" :style="{ color: cfColor('field-error') }">{{ cfError(field) }}</span>
               </div>
-              <div v-else :key="'cf-' + i" class="pw-cf-field" :data-width="field.width" :class="{ 'is-when': field.when }">
+              <div v-else class="pw-cf-field" :data-width="field.width" :class="{ 'is-when': field.when }">
                 <span class="pw-cf-label" :style="cfLabelStyle">{{ field.label }}<span v-if="field.required" :style="cfStarStyle">&nbsp;*</span></span>
                 <span v-if="field.options && field.options.length" class="pw-cf-options" :style="cfOptionsStyle">
                   <span v-for="(option, j) in field.options" :key="j"><span class="pw-cf-check" :class="{ 'is-round': field.type === 'fwradio', 'is-on': cfChecked[i + '-' + j] }" :style="cfCheckStyle(i + '-' + j)" @click.stop="cfToggle(i + '-' + j, field.type === 'fwradio' ? i : null)"></span>{{ option }}</span>
@@ -150,16 +150,16 @@
                   <template v-for="el in itemCardFields(item)">
                     <div
                       v-if="el === 'editor'"
-                      :key="'cf-' + el"
+
                       class="pw-panel-rich"
                       :style="{ ...panelCardFieldStyle(item, el), ...richStyle }"
                       v-html="cardEditorHtml(item)"
                     ></div>
                     <!-- (a heading marked: as the heading's marking) -->
-                    <div v-else-if="el === 'heading' && cardJson(item, el).textbackground === 'enabled'" :key="'cf-' + el" :style="{ ...panelCardFieldStyle(item, el), lineHeight: elementValue('heading', 'marked-line-height') || null }">
+                    <div v-else-if="el === 'heading' && cardJson(item, el).textbackground === 'enabled'" :style="{ ...panelCardFieldStyle(item, el), lineHeight: elementValue('heading', 'marked-line-height') || null }">
                       <span class="pw-panel-marked" :style="markedStyle" v-html="cardJson(item, el).text"></span>
                     </div>
-                    <div v-else :key="'cf-' + el" :style="panelCardFieldStyle(item, el)" v-html="cardJson(item, el).text"></div>
+                    <div v-else :style="panelCardFieldStyle(item, el)" v-html="cardJson(item, el).text"></div>
                   </template>
                   <span v-if="item.content.linkinternal" class="pw-cardlets-cta" :style="panelCtaStyle(item)">{{ item.content.linktext || $t('kirbyblock-cardlets.item.cta') }}<svg v-if="cardCtaIcon" viewBox="0 0 24 24" aria-hidden="true" v-html="cardCtaIcon"></svg></span>
                 </div>
@@ -347,6 +347,7 @@
 <script>
 import BlockPreview from './BlockPreview.vue';
 import PanelMedia from './PanelMedia.vue';
+import { pwFile, pwFiles } from '../../preview/files.js';
 
 // (a field of pagewizard's own types: its JSON; others as they are)
 const parse = (value) => {
@@ -503,7 +504,7 @@ export default {
     },
     // the gallery's images (image files only), the first ones shown
     panelGallery() {
-      const list = Array.isArray(this.content.gallery) ? this.content.gallery : [];
+      const list = pwFiles(this.content.gallery);
       return list.filter(f => f && (f.url || f.image));
     },
     panelGalleryShown() {
@@ -562,7 +563,7 @@ export default {
     // the hero's background file (image or video)
     heroFile() {
       const list = this.content[this.heroBackground === 'video' ? 'video' : 'image'];
-      return Array.isArray(list) ? list[0] || null : null;
+      return Array.isArray(list) ? pwFile(list[0]) : null;
     },
     // its picture: filling the hero, at the image's focus, blurred if set
     heroBgStyle() {
@@ -612,7 +613,7 @@ export default {
     },
     // the logocloud's logos (its files field)
     panelLogos() {
-      const logos = Array.isArray(this.content.logos) ? this.content.logos : [];
+      const logos = pwFiles(this.content.logos);
       return logos.filter(logo => logo && logo.url);
     },
     // the logos' row, as the block's CSS: at most "per row" tiles wide
@@ -757,7 +758,9 @@ export default {
       // (the media's size, alignment and corners: the block's own fields)
       if (field === 'media') {
         const key = { size: 'mediasize', align: 'mediaalignment', radius: 'mediaradius' }[prop] || prop.replace(/-/g, '');
-        const own = this.content[key];
+        // (the corners: the media's own fields, else the block's from before)
+        const mediaKey = key.startsWith('radius') ? 'media' + key : null;
+        const own = mediaKey && this.content[mediaKey] !== undefined && this.content[mediaKey] !== null && this.content[mediaKey] !== '' ? this.content[mediaKey] : this.content[key];
         if (own !== undefined && own !== null && own !== '') return own;
         return BlockPreview.methods.preset.call(this, field, prop);
       }
@@ -953,7 +956,7 @@ export default {
       });
     },
     cardImage(item) {
-      return Array.isArray(item.content.image) ? item.content.image[0] || null : null;
+      return Array.isArray(item.content.image) ? pwFile(item.content.image[0]) : null;
     },
     cardImageUrl(item) {
       const image = this.cardImage(item);

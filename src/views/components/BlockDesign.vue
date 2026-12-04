@@ -14,7 +14,7 @@
           <h3 class="pw-card-heading">{{ $t('prw.form.fields') }}</h3>
         </div>
         <div class="pw-card pw-field-table">
-          <pw-block-values :bp.sync="bp" :defaults="defaults" :overrides="overrides" :show-only="['field-font-size', 'field-label-size', 'field-padding', 'field-radius', 'field-border-width']" :hide-section-headers="true" @update:overrides="change" />
+          <pw-block-values :bp="bp" @update:bp="bp = $event" :defaults="defaults" :overrides="overrides" :show-only="['field-font-size', 'field-label-size', 'field-padding', 'field-radius', 'field-border-width']" :hide-section-headers="true" @update:overrides="change" />
         </div>
         <k-text size="tiny" class="k-help pw-card-help" :html="$t('prw.hint.formFields')" />
       </section>
@@ -24,7 +24,7 @@
           <h3 class="pw-card-heading">{{ $t('prw.form.info') }}</h3>
         </div>
         <div class="pw-card pw-field-table">
-          <pw-block-values :bp.sync="bp" :defaults="defaults" :overrides="overrides" :show-only="['info-font-size', 'info-font-weight', 'info-spacing-top', 'info-text-gap']" :hide-section-headers="true" @update:overrides="change" />
+          <pw-block-values :bp="bp" @update:bp="bp = $event" :defaults="defaults" :overrides="overrides" :show-only="['info-font-size', 'info-font-weight', 'info-spacing-top', 'info-text-gap']" :hide-section-headers="true" @update:overrides="change" />
         </div>
       </section>
       <section class="pw-card-section">
@@ -37,7 +37,7 @@
           </span>
         </div>
         <div class="pw-card pw-field-table">
-          <pw-block-values :bp.sync="bp" :labels="colorLabels" :fallbacks="colorFallbacks" :theme="theme" :defaults="defaults" :overrides="overrides" :show-only="colorNames" :hide-section-headers="true" @update:overrides="change" />
+          <pw-block-values :bp="bp" @update:bp="bp = $event" :labels="colorLabels" :fallbacks="colorFallbacks" :theme="theme" :defaults="defaults" :overrides="overrides" :show-only="colorNames" :hide-section-headers="true" @update:overrides="change" />
         </div>
         <k-text size="tiny" class="k-help pw-card-help" :html="$t('prw.hint.formColors')" />
       </section>
@@ -46,7 +46,7 @@
           <h3 class="pw-card-heading">{{ $t('prw.headline.spacing') }}</h3>
         </div>
         <div class="pw-card pw-field-table">
-          <pw-block-values :bp.sync="bp" :defaults="defaults" :overrides="overrides" :show-only="['field-gap', 'field-column-gap', 'item-text-gap']" :hide-section-headers="true" @update:overrides="change" />
+          <pw-block-values :bp="bp" @update:bp="bp = $event" :defaults="defaults" :overrides="overrides" :show-only="['field-gap', 'field-column-gap', 'item-text-gap']" :hide-section-headers="true" @update:overrides="change" />
         </div>
         <k-text size="tiny" class="k-help pw-card-help" :html="$t('prw.hint.formSpacing')" />
       </section>

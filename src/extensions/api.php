@@ -119,6 +119,13 @@ return [
 				// the panel tab holding a field (e.g. "content"), none if not found
 				$tabOf = function ($model, string $field): ?string {
 					foreach ($model->blueprint()->tabs() as $tab) {
+						// (Kirby 6: a tab object with its field names)
+						if (is_object($tab)) {
+							foreach ($tab->fieldNames() as $key) {
+								if (strtolower($key) === $field) return $tab->name();
+							}
+							continue;
+						}
 						foreach ($tab['columns'] ?? [] as $column) {
 							foreach ($column['sections'] ?? [] as $section) {
 								foreach (array_keys($section['fields'] ?? []) as $key) {

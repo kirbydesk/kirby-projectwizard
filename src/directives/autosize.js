@@ -48,7 +48,7 @@ const stepBy = (el, direction, big) => {
 	format(el);
 };
 
-export default {
+const directive = {
 	inserted(el) {
 		format(el);
 		// while typing the value is left alone; arrows and leaving the field
@@ -91,3 +91,9 @@ export default {
 		else format(el);
 	},
 };
+
+// (Vue 3, Kirby 6: the same hooks under their new names)
+directive.mounted = directive.inserted;
+directive.updated = directive.componentUpdated;
+
+export default directive;

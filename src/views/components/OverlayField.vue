@@ -44,7 +44,10 @@ export default {
     // the form's values: of the fieldset around the field
     formValues() {
       let vm = this.$parent;
-      while (vm && vm.$options.name !== 'k-fieldset') vm = vm.$parent;
+      // (the form around it: Kirby 5 names it k-fieldset, Kirby 6 not –
+      // known by its props there)
+      const isFieldset = (c) => c.$options.name === 'k-fieldset' || (c.$options.name === undefined && c.$props && 'fields' in c.$props && 'value' in c.$props);
+      while (vm && !isFieldset(vm)) vm = vm.$parent;
       return (vm && vm.value) || {};
     },
     // the block's colour variant (custom colours, one no longer active: the

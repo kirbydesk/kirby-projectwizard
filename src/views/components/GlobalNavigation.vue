@@ -14,14 +14,16 @@
           <div v-if="groupKey === 'desktop' && !hidePreview" class="pw-element-preview pw-nav-preview" :style="navPreviewBarStyle()">
             <div v-if="navPreviewLogo()" class="pw-nav-preview-logo" :style="navPreviewLogoStyle()"><div :style="{ height: navPreviewLogoSvgHeight() }" v-html="navPreviewLogo()"></div></div>
             <div class="pw-nav-preview-items" :style="navPreviewItemsWrapStyle()">
-              <span class="pw-nav-preview-item" v-for="(item, idx) in [{t:$t('prw.preview.nav.home'),fly:false,home:true},{t:$t('prw.preview.nav.about'),fly:false},{t:$t('prw.preview.nav.services'),fly:true,flyout:'services'},{t:$t('prw.preview.nav.portfolio'),fly:true,flyout:'portfolio'},{t:$t('prw.preview.nav.contact'),fly:false}]" v-if="!item.home || (navGet('home-desktop') || navDef('desktop', 'home-desktop')) === 'true'" :key="idx" :style="navPreviewItemStyle()">
-                <span style="display:flex;align-items:center;gap:var(--spacing-1)">{{ item.t }}<span v-if="item.fly" class="pw-nav-preview-flyout-icon" :style="{ color: navPreviewTextColor() }" v-html="navFlyoutIconPath()"></span></span>
-                <div v-if="item.flyout && showFlyout && item.flyout === 'services'" class="pw-nav-preview-flyout" :style="navPreviewFlyoutStyle()">
-                  <div class="pw-nav-preview-flyout-item" :style="navPreviewFlyoutItemStyle()">{{ $t('prw.preview.nav.submenu', { letter: 'A' }) }}</div>
-                  <div class="pw-nav-preview-flyout-item" :style="navPreviewFlyoutItemStyle()">{{ $t('prw.preview.nav.submenu', { letter: 'B' }) }}</div>
-                  <div class="pw-nav-preview-flyout-item" :style="navPreviewFlyoutItemStyle()">{{ $t('prw.preview.nav.submenu', { letter: 'C' }) }}</div>
-                </div>
-              </span>
+              <template v-for="(item, idx) in [{t:$t('prw.preview.nav.home'),fly:false,home:true},{t:$t('prw.preview.nav.about'),fly:false},{t:$t('prw.preview.nav.services'),fly:true,flyout:'services'},{t:$t('prw.preview.nav.portfolio'),fly:true,flyout:'portfolio'},{t:$t('prw.preview.nav.contact'),fly:false}]">
+                <span class="pw-nav-preview-item" v-if="!item.home || (navGet('home-desktop') || navDef('desktop', 'home-desktop')) === 'true'" :style="navPreviewItemStyle()">
+                  <span style="display:flex;align-items:center;gap:var(--spacing-1)">{{ item.t }}<span v-if="item.fly" class="pw-nav-preview-flyout-icon" :style="{ color: navPreviewTextColor() }" v-html="navFlyoutIconPath()"></span></span>
+                  <div v-if="item.flyout && showFlyout && item.flyout === 'services'" class="pw-nav-preview-flyout" :style="navPreviewFlyoutStyle()">
+                    <div class="pw-nav-preview-flyout-item" :style="navPreviewFlyoutItemStyle()">{{ $t('prw.preview.nav.submenu', { letter: 'A' }) }}</div>
+                    <div class="pw-nav-preview-flyout-item" :style="navPreviewFlyoutItemStyle()">{{ $t('prw.preview.nav.submenu', { letter: 'B' }) }}</div>
+                    <div class="pw-nav-preview-flyout-item" :style="navPreviewFlyoutItemStyle()">{{ $t('prw.preview.nav.submenu', { letter: 'C' }) }}</div>
+                  </div>
+                </span>
+              </template>
             </div>
           </div>
           <!-- Tablet navigation preview -->
@@ -29,14 +31,16 @@
           <div v-if="groupKey === 'tablet' && !hidePreview" class="pw-element-preview pw-nav-preview" :style="navPreviewBarStyle('tablet')">
             <div v-if="navPreviewLogo('tablet')" class="pw-nav-preview-logo" :style="navPreviewLogoStyle('tablet')"><div :style="{ height: navPreviewLogoSvgHeight('tablet') }" v-html="navPreviewLogo('tablet')"></div></div>
             <div class="pw-nav-preview-items" :style="navPreviewItemsWrapStyle('tablet')">
-              <span class="pw-nav-preview-item" v-for="(item, idx) in [{t:$t('prw.preview.nav.home'),fly:false,home:true},{t:$t('prw.preview.nav.about'),fly:false},{t:$t('prw.preview.nav.services'),fly:true,flyout:'t-services'},{t:$t('prw.preview.nav.portfolio'),fly:true,flyout:'t-portfolio'},{t:$t('prw.preview.nav.contact'),fly:false}]" v-if="!item.home || (navGet('home-tablet') || navDef('tablet', 'home-tablet')) === 'true'" :key="idx" :style="navPreviewItemStyle('tablet')">
-                <span @click.stop="openFlyout = openFlyout === item.flyout ? null : item.flyout" style="cursor:pointer;display:flex;align-items:center;gap:var(--spacing-1)">{{ item.t }}<span v-if="item.fly" class="pw-nav-preview-flyout-icon" :style="{ color: navPreviewTextColor('tablet') }" v-html="navFlyoutIconPath()"></span></span>
-                <div v-if="item.flyout && openFlyout === item.flyout" class="pw-nav-preview-flyout" :style="navPreviewFlyoutStyle()">
-                  <div class="pw-nav-preview-flyout-item" :style="navPreviewFlyoutItemStyle()">{{ $t('prw.preview.nav.submenu', { letter: 'A' }) }}</div>
-                  <div class="pw-nav-preview-flyout-item" :style="navPreviewFlyoutItemHoverStyle()">{{ $t('prw.preview.nav.submenu', { letter: 'B' }) }}</div>
-                  <div class="pw-nav-preview-flyout-item" :style="navPreviewFlyoutItemStyle()">{{ $t('prw.preview.nav.submenu', { letter: 'C' }) }}</div>
-                </div>
-              </span>
+              <template v-for="(item, idx) in [{t:$t('prw.preview.nav.home'),fly:false,home:true},{t:$t('prw.preview.nav.about'),fly:false},{t:$t('prw.preview.nav.services'),fly:true,flyout:'t-services'},{t:$t('prw.preview.nav.portfolio'),fly:true,flyout:'t-portfolio'},{t:$t('prw.preview.nav.contact'),fly:false}]">
+                <span class="pw-nav-preview-item" v-if="!item.home || (navGet('home-tablet') || navDef('tablet', 'home-tablet')) === 'true'" :style="navPreviewItemStyle('tablet')">
+                  <span @click.stop="openFlyout = openFlyout === item.flyout ? null : item.flyout" style="cursor:pointer;display:flex;align-items:center;gap:var(--spacing-1)">{{ item.t }}<span v-if="item.fly" class="pw-nav-preview-flyout-icon" :style="{ color: navPreviewTextColor('tablet') }" v-html="navFlyoutIconPath()"></span></span>
+                  <div v-if="item.flyout && openFlyout === item.flyout" class="pw-nav-preview-flyout" :style="navPreviewFlyoutStyle()">
+                    <div class="pw-nav-preview-flyout-item" :style="navPreviewFlyoutItemStyle()">{{ $t('prw.preview.nav.submenu', { letter: 'A' }) }}</div>
+                    <div class="pw-nav-preview-flyout-item" :style="navPreviewFlyoutItemHoverStyle()">{{ $t('prw.preview.nav.submenu', { letter: 'B' }) }}</div>
+                    <div class="pw-nav-preview-flyout-item" :style="navPreviewFlyoutItemStyle()">{{ $t('prw.preview.nav.submenu', { letter: 'C' }) }}</div>
+                  </div>
+                </span>
+              </template>
             </div>
           </div>
           <!-- Mobile navigation preview -->
@@ -47,22 +51,24 @@
               <svg viewBox="0 0 24 24" width="20" height="20" :style="{ fill: mobileColorField('mobile-title-color', 'mobile-title-textcolor') }"><path d="M3 4h18v2H3V4zm0 7h18v2H3v-2zm0 7h18v2H3v-2z"/></svg>
             </div>
             <div class="pw-nav-preview-mobile-menu">
-              <div v-for="(item, idx) in [{t:$t('prw.preview.nav.home'),l2:false,active:false,home:true},{t:$t('prw.preview.nav.about'),l2:false,active:false},{t:$t('prw.preview.nav.services'),l2:true,active:true},{t:$t('prw.preview.nav.portfolio'),l2:false,active:false},{t:$t('prw.preview.nav.contact'),l2:false,active:false}]" v-if="!item.home || (navGet('home-mobile') || navDef('mobile', 'home-mobile')) === 'true'" :key="idx">
-                <div class="pw-nav-preview-mobile-l1" :style="mobileL1Style(item.active)" :class="{ 'pw-mobile-border': idx > 0 }">
-                  {{ item.t }}
-                </div>
-                <template v-if="item.l2">
-                  <div v-for="(sub, sIdx) in [{t:$t('prw.preview.nav.submenu', { letter: 'A' }),active:false},{t:$t('prw.preview.nav.submenu', { letter: 'B' }),active:true},{t:$t('prw.preview.nav.submenu', { letter: 'C' }),active:false}]" :key="'s'+sIdx" class="pw-nav-preview-mobile-l2" :style="mobileL2Style(sub.active)" :class="{ 'pw-mobile-border-l2': true }">
-                    {{ sub.t }}
+              <template v-for="(item, idx) in [{t:$t('prw.preview.nav.home'),l2:false,active:false,home:true},{t:$t('prw.preview.nav.about'),l2:false,active:false},{t:$t('prw.preview.nav.services'),l2:true,active:true},{t:$t('prw.preview.nav.portfolio'),l2:false,active:false},{t:$t('prw.preview.nav.contact'),l2:false,active:false}]">
+                <div v-if="!item.home || (navGet('home-mobile') || navDef('mobile', 'home-mobile')) === 'true'">
+                  <div class="pw-nav-preview-mobile-l1" :style="mobileL1Style(item.active)" :class="{ 'pw-mobile-border': idx > 0 }">
+                    {{ item.t }}
                   </div>
-                </template>
-              </div>
+                  <template v-if="item.l2">
+                    <div v-for="(sub, sIdx) in [{t:$t('prw.preview.nav.submenu', { letter: 'A' }),active:false},{t:$t('prw.preview.nav.submenu', { letter: 'B' }),active:true},{t:$t('prw.preview.nav.submenu', { letter: 'C' }),active:false}]" :key="'s'+sIdx" class="pw-nav-preview-mobile-l2" :style="mobileL2Style(sub.active)" :class="{ 'pw-mobile-border-l2': true }">
+                      {{ sub.t }}
+                    </div>
+                  </template>
+                </div>
+              </template>
             </div>
           </div>
           <!-- Grouped fields -->
           <template v-if="!showPreview" v-for="(fieldGroup, gIdx) in groupedFields(group)">
             <!-- Section label -->
-            <div v-if="fieldGroup.isLabel" :key="'gl-' + gIdx" class="pw-nav-label">
+            <div v-if="fieldGroup.isLabel" class="pw-nav-label">
               {{ fieldGroup.labelText }}
             </div>
             <template v-else>
@@ -76,7 +82,7 @@
               <!-- Field rows in group -->
               <template v-for="(field, fIdx) in fieldGroup.fields">
               <div
-                :key="'gf-' + gIdx + '-' + fIdx"
+
                 class="pw-field-row"
                 :data-guide="guideVars.includes(field.varName) ? 'margin' : null"
                 :class="{ 'pw-dual-first': field.isTight, 'pw-dual-next': field.isTightNext }"
@@ -275,51 +281,51 @@
                 <span class="pw-group-column-cell"><span class="pw-group-column-label">{{ $t('pw.option.variant3') }}</span></span>
               </div>
             </div>
-            <div
-              v-for="(colorVal, varName, index) in group.colors"
-              v-if="colorShown(varName) && !(theme && isStateColor(varName, group.colors))"
-              :key="'color-' + varName"
-              class="pw-field-row"
-              :class="{
-                'pw-dual-first': isFollowedByColorState(group.colors, index),
-                'pw-dual-next': varName.endsWith('-hover') || varName.endsWith('-active'),
-              }"
-            >
-              <div class="k-input" data-type="text">
-                <span class="k-input-element pw-field-row-inner">
-                  <div class="pw-field-row-label-col">
-                    <label class="pw-field-row-label" v-html="propLabel(varName)"></label>
-                  </div>
-                  <!-- one theme and hover/active colours: the three states in one row -->
-                  <div v-if="theme && stateColors(varName, group.colors).length > 1" class="pw-field-row-options">
-                    <span class="pw-state-grid">
-                      <span v-for="stateColor in stateColors(varName, group.colors)" :key="stateColor.varName" class="pw-state-cell">
-                        <span v-if="stateColor.state !== 'normal'" class="pw-state-pill" :class="'pw-state-' + stateColor.state">:{{ $t('prw.state.' + stateColor.state) }}</span>
-                        <pw-color-field-row
-                          :group="theme"
-                          :var-name="stateColor.varName"
-                          :default-value="stateColor.colorVal[theme] || ''"
-                          :override-value="getColorOverrideValue(theme, stateColor.varName)"
-                          @update:value="setColorValue(theme, stateColor.varName, $event, stateColor.colorVal[theme] || '')"
-                        />
+            <template v-for="(colorVal, varName, index) in group.colors">
+              <div
+                v-if="colorShown(varName) && !(theme && isStateColor(varName, group.colors))"
+                class="pw-field-row"
+                :class="{
+                  'pw-dual-first': isFollowedByColorState(group.colors, index),
+                  'pw-dual-next': varName.endsWith('-hover') || varName.endsWith('-active'),
+                }"
+              >
+                <div class="k-input" data-type="text">
+                  <span class="k-input-element pw-field-row-inner">
+                    <div class="pw-field-row-label-col">
+                      <label class="pw-field-row-label" v-html="propLabel(varName)"></label>
+                    </div>
+                    <!-- one theme and hover/active colours: the three states in one row -->
+                    <div v-if="theme && stateColors(varName, group.colors).length > 1" class="pw-field-row-options">
+                      <span class="pw-state-grid">
+                        <span v-for="stateColor in stateColors(varName, group.colors)" :key="stateColor.varName" class="pw-state-cell">
+                          <span v-if="stateColor.state !== 'normal'" class="pw-state-pill" :class="'pw-state-' + stateColor.state">:{{ $t('prw.state.' + stateColor.state) }}</span>
+                          <pw-color-field-row
+                            :group="theme"
+                            :var-name="stateColor.varName"
+                            :default-value="stateColor.colorVal[theme] || ''"
+                            :override-value="getColorOverrideValue(theme, stateColor.varName)"
+                            @update:value="setColorValue(theme, stateColor.varName, $event, stateColor.colorVal[theme] || '')"
+                          />
+                        </span>
                       </span>
-                    </span>
-                  </div>
-                  <div v-else class="pw-field-row-options" :class="{ 'pw-group-type-theme-color': !theme }">
-                    <pw-color-field-row
-                      v-for="t in (theme ? [theme] : ['default', 'variant', 'variant2', 'variant3'])"
-                      :key="t"
-                      :group="t"
-                      :var-name="varName"
-                      :default-value="colorVal[t] || ''"
-                      :override-value="getColorOverrideValue(t, varName)"
-                      @update:value="setColorValue(t, varName, $event, colorVal[t] || '')"
-                    />
-                  </div>
-                </span>
+                    </div>
+                    <div v-else class="pw-field-row-options" :class="{ 'pw-group-type-theme-color': !theme }">
+                      <pw-color-field-row
+                        v-for="t in (theme ? [theme] : ['default', 'variant', 'variant2', 'variant3'])"
+                        :key="t"
+                        :group="t"
+                        :var-name="varName"
+                        :default-value="colorVal[t] || ''"
+                        :override-value="getColorOverrideValue(t, varName)"
+                        @update:value="setColorValue(t, varName, $event, colorVal[t] || '')"
+                      />
+                    </div>
+                  </span>
+                </div>
+                <k-button v-if="hasFieldOverride(varName, true)" class="pw-field-reset" :text="$t('prw.label.reset')" icon="undo" size="xs" variant="filled" @click="resetNavField(varName, true, propLabel(varName))" />
               </div>
-              <k-button v-if="hasFieldOverride(varName, true)" class="pw-field-reset" :text="$t('prw.label.reset')" icon="undo" size="xs" variant="filled" @click="resetNavField(varName, true, propLabel(varName))" />
-            </div>
+            </template>
             <div class="pw-group-end"></div>
           </template>
         </div>

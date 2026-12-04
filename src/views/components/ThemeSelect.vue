@@ -42,6 +42,9 @@
 
 <script>
 export default {
+  // (declared: Vue 3 would also pass a parent's @input on to the root
+  // element as a DOM listener – the textarea's own input event then)
+  emits: ['input'],
   props: {
     // the variant shown (default, variant, variant2 …)
     value: { type: String, default: 'default' },

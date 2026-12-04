@@ -180,12 +180,12 @@
                else a sample), the consent and the send button -->
           <div v-if="isFormBlock" class="pw-cf-preview" :class="{ 'is-narrow': ['default', 'sm'].includes(bp), 'is-wide': ['lg', 'xl'].includes(bp) }" :style="[cfFormStyle, { color: itemColor('field-label') || null }]">
             <template v-for="(field, i) in cfFields">
-              <div v-if="field.type === 'fwinfo'" :key="'cf-' + i" class="pw-cf-heading" :style="cfInfoStyle"><div :style="cfInfoHeadingStyle">{{ field.label }}</div><div v-if="field.text" class="pw-cf-info-text" :class="{ 'is-own': !!(itemColor('info-text') || itemColor('field-help')) }" :style="{ color: itemColor('info-text') || itemColor('field-help') || null }">{{ field.text }}</div></div>
-              <div v-else-if="field.type === 'fwconsent'" :key="'cf-' + i" class="pw-cf-consent" :style="cfConsentStyle">
+              <div v-if="field.type === 'fwinfo'" class="pw-cf-heading" :style="cfInfoStyle"><div :style="cfInfoHeadingStyle">{{ field.label }}</div><div v-if="field.text" class="pw-cf-info-text" :class="{ 'is-own': !!(itemColor('info-text') || itemColor('field-help')) }" :style="{ color: itemColor('info-text') || itemColor('field-help') || null }">{{ field.text }}</div></div>
+              <div v-else-if="field.type === 'fwconsent'" class="pw-cf-consent" :style="cfConsentStyle">
                 <span class="pw-cf-check" :style="{ borderColor: cfColor('field-border') }"></span>
                 <span>{{ field.text || field.label }}<span v-if="field.required" :style="cfStarStyle">&nbsp;*</span></span>
               </div>
-              <div v-else :key="'cf-' + i" class="pw-cf-field" :data-width="field.width" :class="{ 'is-when': field.when }">
+              <div v-else class="pw-cf-field" :data-width="field.width" :class="{ 'is-when': field.when }">
                 <span class="pw-cf-label" :style="cfLabelStyle">{{ field.label }}<span v-if="field.required" :style="cfStarStyle">&nbsp;*</span></span>
                 <span v-if="field.options && field.options.length" class="pw-cf-options" :style="cfOptionsStyle">
                   <span v-for="(option, j) in field.options" :key="j"><span class="pw-cf-check" :class="{ 'is-round': field.type === 'fwradio' }" :style="{ borderColor: cfColor('field-border') }"></span>{{ option }}</span>
@@ -248,8 +248,8 @@
           </template>
           <div v-if="isCardlets" class="pw-cardlets-items pw-featurelist-items" :class="{ 'is-row': cardColumns > 1 }" :style="cardItemsStyle">
             <template v-for="n in 2">
-            <span v-if="guides && n > 1" :key="'card-gap-' + n" class="pw-featurelist-gap" :class="{ 'is-hot': highlight === 'item-gap' }" :style="cardColumns > 1 ? { width: itemValueAt('item-gap') } : { height: itemValueAt('item-gap') }"></span>
-            <div :key="'card-' + n" class="pw-cardlets-item" :data-glow="glow ? glow.mode : null" :data-glow-pieces="glow && cardOverhang ? '' : null" :style="cardStyle">
+            <span v-if="guides && n > 1" class="pw-featurelist-gap" :class="{ 'is-hot': highlight === 'item-gap' }" :style="cardColumns > 1 ? { width: itemValueAt('item-gap') } : { height: itemValueAt('item-gap') }"></span>
+            <div class="pw-cardlets-item" :data-glow="glow ? glow.mode : null" :data-glow-pieces="glow && cardOverhang ? '' : null" :style="cardStyle">
               <!-- the image; standing out: the card's upper piece behind it
                    from the overhang down (guides: the overhang as a band) -->
               <div class="pw-cardlets-image-wrap" :class="{ 'is-overhang': cardOverhang }">
@@ -262,8 +262,8 @@
               <div class="pw-cardlets-content" :class="{ 'has-pad-guides': guides, 'is-hot-x': highlight === 'item-padding-x', 'is-hot-y': highlight === 'item-padding-y' }" :style="cardContentStyle">
                 <!-- tagline, heading, text; the gap below each (guides: a band) -->
                 <template v-for="el in cardFields">
-                  <div :key="'cf-' + el" :style="cardFieldStyle(el)">{{ cardFieldText(el, n) }}</div>
-                  <span v-if="guides && cardGapAfter(el)" :key="'cg-' + el" class="pw-card-gap" :class="['is-' + cardGapKind(el), { 'is-hot': highlight === cardGapVar(el) }]" :style="{ height: cardGapAfter(el) }"></span>
+                  <div :style="cardFieldStyle(el)">{{ cardFieldText(el, n) }}</div>
+                  <span v-if="guides && cardGapAfter(el)" class="pw-card-gap" :class="['is-' + cardGapKind(el), { 'is-hot': highlight === cardGapVar(el) }]" :style="{ height: cardGapAfter(el) }"></span>
                 </template>
                 <!-- the link at the card's bottom: text (with icon) or button -->
                 <span class="pw-cardlets-cta" :style="cardCtaStyle">{{ $t('prw.preview.card.cta') }}<svg v-if="cardCtaIcon" viewBox="0 0 24 24" aria-hidden="true" v-html="cardCtaIcon"></svg></span>
@@ -319,8 +319,8 @@
           </template>
           <div v-if="isFeaturelist" class="pw-featurelist-items" :class="{ 'has-guides': guides, 'is-row': featureColumns > 1 }" :style="featureItemsStyle">
             <template v-for="n in 2">
-            <span v-if="guides && n > 1" :key="'feature-gap-' + n" class="pw-featurelist-gap" :class="{ 'is-hot': highlight === 'item-gap' }" :style="featureGapStyle"></span>
-            <div :key="'feature-' + n" class="pw-featurelist-item" :class="{ 'is-top': featureIconTop }" :style="featureItemStyle">
+            <span v-if="guides && n > 1" class="pw-featurelist-gap" :class="{ 'is-hot': highlight === 'item-gap' }" :style="featureGapStyle"></span>
+            <div class="pw-featurelist-item" :class="{ 'is-top': featureIconTop }" :style="featureItemStyle">
               <div v-if="!featureNoIcon" class="pw-featurelist-icon" :style="featureIconStyle">
                 <svg viewBox="0 0 24 24" :style="featureSvgStyle" aria-hidden="true"><path :d="featureIcons[n - 1]" /></svg>
                 <span v-if="guides && featureTile" class="pw-featurelist-pad" :style="{ inset: itemValue('item-icon-tile-padding') }"></span>
@@ -378,9 +378,9 @@
           </template>
           <div v-if="isSteplist" class="pw-steplist-items" :class="{ 'has-guides': guides, 'is-row': stepColumns > 1 }" :style="stepItemsStyle">
             <template v-for="n in stepCount">
-            <span v-if="guides && n > 1" :key="'step-gap-' + n" class="pw-steplist-step-gap" :class="{ 'is-hot': highlight === 'item-gap' }" :style="stepStepGapStyle"></span>
+            <span v-if="guides && n > 1" class="pw-steplist-step-gap" :class="{ 'is-hot': highlight === 'item-gap' }" :style="stepStepGapStyle"></span>
             <div
-              :key="'step-' + n"
+
               class="pw-steplist-item"
               :class="{ 'is-connected': currentStepStyle === 'connected', 'is-centered': currentStepStyle === 'centered' }"
               :style="stepItemStyle"

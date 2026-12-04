@@ -5,33 +5,42 @@
  * This is essential for PageWizard and KirbyBlock plugins development.
  */
 
-const { exec } = require('child_process');
+const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
 const pluginsDir = path.join(__dirname, 'site/plugins');
-const kirbyupBin = path.join(__dirname, 'node_modules/.bin/kirbyup');
+const kirbyupBin = path.join(__dirname, 'node_modules/kirbyup/bin/kirbyup.mjs');
 
-// Find all plugins that use kirbyup (have .kirbyup file)
+// Find all plugins that use kirbyup (have .kirbyup file) – the project's own;
+// plugins installed by Composer come built (without that file)
 const plugins = fs.readdirSync(pluginsDir).filter(dir => {
 	const pluginPath = path.join(pluginsDir, dir);
 	return fs.statSync(pluginPath).isDirectory() && fs.existsSync(path.join(pluginPath, '.kirbyup'));
 });
 
+// A plugin's panel build (kirbyup 4, Vue 3 for Kirby 6): always a production
+// build – NODE_ENV production makes Vue's template compiler strip the
+// comments (kept, a template's leading comment would make a component a
+// fragment); on a change in its src the plugin is built again
+const build = (dir) => {
+	const cwd = path.join(pluginsDir, dir);
+	const p = spawn(process.execPath, [kirbyupBin, 'build', 'src/index.js'], { cwd, env: { ...process.env, NODE_ENV: 'production' } });
+	let out = '';
+	p.stdout.on('data', d => out += d);
+	p.stderr.on('data', d => out += d);
+	p.on('close', code => code === 0 ? console.log(`✓ ${dir}`) : console.error(`❌ Error in ${dir}:`, out.trim()));
+};
+
 console.log('🔍 Starting KirbyUp watch for plugins...');
 
-// Run kirbyup --watch for each plugin
 plugins.forEach(dir => {
-	const cwd = path.join(pluginsDir, dir);
-	const cmd = `${kirbyupBin} src/index.js --watch`;
-	console.log(`   📦 ${dir}: ${cmd}`);
-
-	exec(cmd, { cwd }, (err, stdout, stderr) => {
-		if (err) {
-			console.error(`❌ Error in ${dir}:`, stderr);
-		} else {
-			console.log(`✓ ${dir}:`, stdout);
-		}
+	console.log(`   📦 ${dir}`);
+	build(dir);
+	let timer = null;
+	fs.watch(path.join(pluginsDir, dir, 'src'), { recursive: true }, () => {
+		clearTimeout(timer);
+		timer = setTimeout(() => build(dir), 200);
 	});
 });
 

@@ -24,6 +24,7 @@
 </template>
 
 <script>
+import { pwFiles } from '../../preview/files.js';
 export default {
   props: {
     // the block's content (mediatype, image, slideshow, video, videourl …)
@@ -42,7 +43,7 @@ export default {
     },
     files() {
       const list = this.content[this.kind === 'slideshow' ? 'slideshow' : this.kind];
-      return Array.isArray(list) ? list.filter(Boolean) : [];
+      return pwFiles(list);
     },
     // the image, the slideshow's first one, the video file
     file() {

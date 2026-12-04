@@ -167,7 +167,7 @@
         <!-- the drawer tab the rows sit in (Layout, Style, Grid, Settings) -->
         <section
           v-for="sec in (view === 'layout' || cat.key === currentDrawerTab ? catSections(cat) : [])"
-          :key="'card-' + cat.key + '-' + sec.key"
+
           class="pw-card-section"
         >
         <div v-if="sec.heading || bpKeyOf(cat, sec)" class="pw-card-heading-row">
@@ -211,7 +211,7 @@
             <!-- FieldRow (e.g. theme with options + click logic) -->
             <pw-field-row
               v-if="field.type === 'fieldrow'"
-              :key="field.key"
+
               :uid="blockType + '-' + cat.key + '-' + field.key"
               :label="field.key"
               :all-options="fieldOptions(field)"
@@ -227,7 +227,7 @@
               @update:default="selectOption('settings.fields.' + cat.key + '.' + field.key + '.default', $event, field.pluginDefault)"
             />
             <!-- Toggles field (e.g. padding-top with small/large) -->
-            <div v-if="field.type === 'toggles'" :key="field.key" class="pw-field-row" :data-guide="guideType(field.key, getVal('settings.fields.' + cat.key + '.' + field.key + '.default', field.defaultValue))">
+            <div v-if="field.type === 'toggles'" class="pw-field-row" :data-guide="guideType(field.key, getVal('settings.fields.' + cat.key + '.' + field.key + '.default', field.defaultValue))">
               <div class="k-input" data-type="text">
                 <span class="k-input-element pw-field-row-inner">
                   <div class="pw-field-row-label-col">
@@ -253,7 +253,7 @@
               </div>
             </div>
             <!-- Toggle group (e.g. radius with 4 sub-toggles) -->
-            <div v-else-if="field.type === 'toggle-group'" :key="field.key" class="pw-field-row">
+            <div v-else-if="field.type === 'toggle-group'" class="pw-field-row">
               <div class="k-input" data-type="text">
                 <span class="k-input-element pw-field-row-inner">
                   <div class="pw-field-row-label-col">
@@ -278,7 +278,7 @@
               </div>
             </div>
             <!-- Single field -->
-            <div v-else-if="field.type === 'single'" :key="field.key" class="pw-field-row" :data-guide="guideType(field.key, getVal('settings.fields.' + cat.key + '.' + field.key + '.default', field.defaultValue))">
+            <div v-else-if="field.type === 'single'" class="pw-field-row" :data-guide="guideType(field.key, getVal('settings.fields.' + cat.key + '.' + field.key + '.default', field.defaultValue))">
               <div class="k-input" data-type="text">
                 <span class="k-input-element pw-field-row-inner">
                   <div class="pw-field-row-label-col">
@@ -465,7 +465,7 @@
                     :title="$t({ default: 'prw.label.mobile', lg: 'prw.label.tablet', xl: 'prw.label.desktop' }[b])"
                     :aria-label="$t({ default: 'prw.label.mobile', lg: 'prw.label.tablet', xl: 'prw.label.desktop' }[b])"
                     :aria-pressed="rowBp === b ? 'true' : 'false'"
-                    @click="$emit('update:row-bp', b)"
+                    @click="$emit('update:rowBp', b)"
                   ><k-icon :type="{ default: 'mobile', lg: 'tablet', xl: 'display' }[b]" /></button>
                 </span>
               </div>
@@ -1192,7 +1192,7 @@ export default {
     setEditorContentOptions(propKey, prop, values) {
       this.setActiveOptions('editor', propKey, prop, values);
       if (propKey === 'mode') {
-        this.$emit('update:writer-active', values.includes('writer'));
+        this.$emit('update:writerActive', values.includes('writer'));
       }
     },
 

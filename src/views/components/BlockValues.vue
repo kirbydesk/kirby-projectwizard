@@ -78,7 +78,7 @@
           <!-- Plain vars (single / multi-value / quad / responsive) -->
           <template v-for="(def, varName) in group.vars">
           <!-- Responsive header (Mobile / Tablet / Desktop), like the element sizes -->
-          <div v-if="isResponsive(def) && !bp" :key="'rh-' + varName" class="pw-group-header">
+          <div v-if="isResponsive(def) && !bp" class="pw-group-header">
             <div class="pw-field-row-label-col"></div>
             <div class="pw-group-header-labels pw-group-type-responsive">
               <span class="pw-group-column-cell"><span class="pw-group-column-label">{{ $t('prw.label.mobile') }}</span></span>
@@ -89,7 +89,7 @@
           <!-- guides on: the cursor in the row's field tints the value's area
                in the preview -->
           <div
-            :key="varName"
+
             class="pw-field-row"
             :class="{ 'is-locked': varLocked(varName) }"
             :data-guide="guides && guides[varName] ? 'tab' : null"

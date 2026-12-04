@@ -8,7 +8,7 @@
           <!-- toolbar: the theme (the device follows the switch in the rows) -->
           <div class="pw-preview-switches">
           <!-- theme shown in the preview (shared with the colour switch) -->
-          <pw-theme-select v-model="colorTheme" :themes="themes" :colors="Object.fromEntries(themes.map(t => [t, blockBackground(t)]))" class="pw-preview-theme" />
+          <pw-theme-select :value="colorTheme" @input="colorTheme = $event" :themes="themes" :colors="Object.fromEntries(themes.map(t => [t, blockBackground(t)]))" class="pw-preview-theme" />
           <!-- guides on/off (shared by all previews) -->
           <div class="pw-pill pw-guides-switch" role="group">
             <button
@@ -23,11 +23,11 @@
               <k-icon type="prw-guides" />
             </button>
           </div>
-          <pw-device-select v-model="previewBp" />
+          <pw-device-select :value="previewBp" @input="previewBp = $event" />
           </div>
           <div class="pw-element-preview" :class="{ 'pw-element-preview-themed': previewThemed(groupKey), 'has-guides': guides, 'has-focus': guides && !!hoveredArea, 'is-marked': groupKey === 'heading' && previewMarked }">
             <template v-for="theme in [colorTheme]">
-              <div v-for="bp in [previewBp]" :key="theme + '-' + bp" class="pw-element-preview-col" :style="{ backgroundColor: blockBackground(theme) }">
+              <div v-for="bp in [previewBp]" class="pw-element-preview-col" :style="{ backgroundColor: blockBackground(theme) }">
                 <template v-if="groupKey === 'media'">
                   <!-- the media twice: its background with a placeholder (no image
                        yet), then a drawn sample image with the zoom button -->
@@ -129,7 +129,7 @@
           </pw-portal>
           <!-- One section per former subtab (Text, Sizes, Flourish, Colors): heading above a card with the rows in the table look -->
           <template v-for="st in combinedSubtabs(groupKey)">
-          <section :key="'card-' + st.key" class="pw-card-section">
+          <section class="pw-card-section">
             <div class="pw-card-heading-row">
               <h3 class="pw-card-heading">{{ st.label }}</h3>
               <!-- flourish: show it in the preview (just the eye icon) -->
@@ -258,7 +258,7 @@
           </div>
           <template v-for="(fieldGroup, gIdx) in groupedVarFields(stInfo(st).group, stInfo(st).category)">
             <!-- Group header row -->
-            <div v-if="fieldGroup.header && !isCornerGroup(fieldGroup)" :key="'vgh-' + gIdx" class="pw-group-header">
+            <div v-if="fieldGroup.header && !isCornerGroup(fieldGroup)" class="pw-group-header">
               <div class="pw-field-row-label-col"></div>
               <div class="pw-group-header-labels" :class="'pw-group-type-' + fieldGroup.fieldType">
                 <span v-for="label in fieldGroup.header" :key="label" class="pw-group-column-cell"><span class="pw-group-column-label">{{ translateLabel(label) }}</span></span>
@@ -310,7 +310,7 @@
                  button's and media's corner radii only for custom corners -->
             <div
               v-else-if="!(field.varName.endsWith('-font-size') && fontSizesForGroup(stInfo(st).elementKey) && stepOf(stInfo(st).elementKey) !== 'normal') && !(field.varName === 'button-border-radius' && buttonShape() !== 'custom') && !(field.varName === 'media-radius' && mediaShape() !== 'custom') && !(['button-width', 'button-content-align'].includes(field.varName) && buttonWidthMode() !== 'manual') && !hiddenGlowVar(field.varName) && !hiddenBreadcrumbVar(field.varName) && !hiddenZoomVar(field.varName)"
-              :key="'vf-' + gIdx + '-' + fIdx"
+
               class="pw-field-row"
               :data-guide="guideType(field.varName)"
               :class="{
@@ -483,7 +483,7 @@
             </template>
             </template>
             <!-- Group end spacing -->
-            <div v-if="fieldGroup.header" :key="'vge-' + gIdx" class="pw-group-end"></div>
+            <div v-if="fieldGroup.header" class="pw-group-end"></div>
           </template>
 
           </template>
@@ -492,7 +492,7 @@
           <template v-if="hasColorRows(stInfo(st).category) && (stInfo(st).category !== 'style' || st.elementKey !== 'button')">
           <template v-for="(fieldGroup, gIdx) in groupedColorFields(stInfo(st).group, stInfo(st).category)">
             <!-- Group header row -->
-            <div v-if="fieldGroup.header && !isCornerGroup(fieldGroup)" :key="'gh-' + gIdx" class="pw-group-header">
+            <div v-if="fieldGroup.header && !isCornerGroup(fieldGroup)" class="pw-group-header">
               <div class="pw-field-row-label-col"></div>
               <div class="pw-group-header-labels" :class="'pw-group-type-' + fieldGroup.fieldType">
                 <span v-for="label in fieldGroup.header" :key="label" class="pw-group-column-cell"><span class="pw-group-column-label">{{ translateLabel(label) }}</span></span>
@@ -501,7 +501,7 @@
             <!-- Field rows in group -->
             <template v-for="(field, fIdx) in fieldGroup.fields">
             <div
-              :key="'gf-' + gIdx + '-' + fIdx"
+
               class="pw-field-row"
               :class="{
                 'pw-dual-first': field.isFollowedByState || (field.varName.endsWith('-font-size') && fontSizesForGroup(stInfo(st).elementKey) && openSections[st.key + '-sizes']),
@@ -714,7 +714,7 @@
             </template>
             </template>
             <!-- Group end spacing -->
-            <div v-if="fieldGroup.header" :key="'ge-' + gIdx" class="pw-group-end"></div>
+            <div v-if="fieldGroup.header" class="pw-group-end"></div>
           </template>
           </template>
             </div>
@@ -1701,7 +1701,7 @@ export default {
         overrides.global[bp][varName] = withUnit;
       }
 
-      this.$emit('update:font-overrides', overrides);
+      this.$emit('update:fontOverrides', overrides);
     },
     getResponsiveOverride(varName, bp) {
       return ((this.elementOverrides.global || {})[bp] || {})[varName] || '';

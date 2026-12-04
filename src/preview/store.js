@@ -2,6 +2,7 @@
 // session (one request for all blocks of a page), shared by every preview,
 // dropped when the Project Wizard saves (this tab and others).
 import { injectFontFaces } from './fonts.js';
+import { reactive } from 'vue';
 
 // the size chosen above the blocks (null: by the browser window),
 // remembered in the browser: the frontend's breakpoints, XS (below 640 px,
@@ -27,7 +28,7 @@ const readGrid = () => {
   }
 };
 
-const state = window.Vue.observable({ data: null, error: null, version: 0, device: readDevice(), windowDevice: null, gridLines: readGrid(), theme: null, designBp: null });
+const state = reactive({ data: null, error: null, version: 0, device: readDevice(), windowDevice: null, gridLines: readGrid(), theme: null, designBp: null });
 
 // the device of a block's design and the preview beside it (as on the
 // wizard's block pages: the values' device icons switch the preview too)

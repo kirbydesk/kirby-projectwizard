@@ -27,8 +27,11 @@ import BlockPreview from './views/components/BlockPreview.vue';
 import DeviceSelect from './views/components/DeviceSelect.vue';
 import ThemeSelect from './views/components/ThemeSelect.vue';
 import JsonNode from './views/components/JsonNode.vue';
+import compat from './compat.js';
 
 panel.plugin('kirbydesk/kirby-projectwizard', {
+  // Vue 2's $set/$delete on Vue 3 (Kirby 6)
+  use: [compat],
 	icons: {
 		// text transform: glyphs instead of names (as in design tools)
 		'prw-case-none': '<rect x="6" y="11" width="12" height="2.2" rx="1.1"/>',

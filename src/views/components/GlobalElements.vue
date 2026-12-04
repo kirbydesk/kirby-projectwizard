@@ -4,7 +4,7 @@
     <template v-for="group in groups">
       <section
         v-if="group.blocks.length"
-        :key="group.key"
+
         class="pw-card-section"
       >
         <div class="pw-card-heading-row">
