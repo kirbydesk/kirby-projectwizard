@@ -28,6 +28,8 @@
                next to the items) -->
           <div class="pw-block-live-content" :style="contentStyle">
             <div class="pw-block-live-intro">
+            <!-- hero: a graphic above the texts (logo, seal …), as the snippet -->
+            <img v-if="heroGraphic" :src="heroGraphic.url" alt="" class="pw-panel-hero-graphic" :style="heroGraphicStyle" />
             <!-- tagline, heading, text, buttons (the intro of every block) -->
             <p v-if="hasField('tagline')" class="pw-leadline" v-bind="leadline(fieldData('tagline').leadline, fieldData('tagline').align, fieldData('tagline').leadlinestyle).attrs" :style="[fieldStyle('tagline'), leadline(fieldData('tagline').leadline, fieldData('tagline').align, fieldData('tagline').leadlinestyle).style]" v-html="fieldData('tagline').text"></p>
 
@@ -564,6 +566,25 @@ export default {
     heroFile() {
       const list = this.content[this.heroBackground === 'video' ? 'video' : 'image'];
       return Array.isArray(list) ? pwFile(list[0]) : null;
+    },
+    // the hero's graphic above the texts (Content tab), if one is chosen
+    heroGraphic() {
+      if (!this.isHero) return null;
+      const list = this.content.graphic;
+      return Array.isArray(list) && list.length ? pwFile(list[0]) : null;
+    },
+    // at most its size wide, its alignment and the space below (as the
+    // block's CSS; empty values: the snippet's defaults)
+    heroGraphicStyle() {
+      const size = parseFloat(this.content.graphicsize);
+      const space = parseFloat(this.content.graphicspacing);
+      const align = this.content.graphicalign;
+      return {
+        maxWidth: 'min(' + (isNaN(size) ? 18 : size) + 'rem, 100%)',
+        marginBottom: (isNaN(space) ? 1.5 : space) + 'rem',
+        marginLeft: align === 'center' || align === 'right' ? 'auto' : null,
+        marginRight: align === 'center' ? 'auto' : null,
+      };
     },
     // its picture: filling the hero, at the image's focus, blurred if set
     heroBgStyle() {
@@ -1166,6 +1187,12 @@ export default {
 .pw-panel-button {
   display: inline-flex !important;
   align-items: center;
+}
+/* the hero's graphic above the texts */
+.pw-panel-hero-graphic {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 /* the hero: its background and overlay below the content */
 .pw-panel-hero-bg {
