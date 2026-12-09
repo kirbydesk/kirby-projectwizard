@@ -569,7 +569,8 @@ export default {
     },
     // the hero's graphic above the texts (Content tab), if one is chosen
     heroGraphic() {
-      if (!this.isHero) return null;
+      // (only switched on – off, the file stays but isn't shown)
+      if (!this.isHero || String(this.content.graphicshow) !== 'true') return null;
       const list = this.content.graphic;
       return Array.isArray(list) && list.length ? pwFile(list[0]) : null;
     },
